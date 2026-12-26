@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL 데일리</title>
+<meta name="description" content="SQLD와 SQLP를 하루 10장 요약 카드와 확인 문제로 공부해요">
+<meta name="theme-color" content="#ffd95c">
+<meta name="apple-mobile-web-app-title" content="SQL 데일리">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c1a26);--ink:light-dark(#22202e,#f3f0fa);--mut:light-dark(#625e70,#aba6bd);--head:light-dark(#ffd95c,#ffd95c);--on:#22202e;--hot:light-dark(#d9382c,#ff8a7a);--sky:light-dark(#cfe8ff,#24405c);--line:light-dark(#dcd9e4,#3b3750);--card:light-dark(#fff,#282536);--soft:light-dark(#f5f4f8,#252231);--ok:light-dark(#0f7a4a,#7fdcaa);--rule:light-dark(#bcdcf8,#3d4f68)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,.num,.front,.deck b{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400}
+.wrap{max-width:680px;margin:0 auto}
+header{background:var(--head);color:var(--on);padding:22px 16px 64px}
+h1{font-size:36px;line-height:1.05;margin:0 0 6px}
+.sub{font-size:15px;margin:0 0 14px}
+[hidden]{display:none!important}
+#scope{font:inherit;font-size:14px;font-weight:500;min-height:44px;margin:-8px 0 6px;padding:0;background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.setup h2+*{margin-top:0}.setup>h2:not(:first-child){margin-top:26px}
+.exams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.exams button{font:inherit;text-align:left;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:16px;cursor:pointer}
+.exams b{display:block;font:400 28px/1.2 Jua,sans-serif}
+.exams button[aria-pressed=true]{background:#ffd95c;border-color:#ffd95c;color:#22202e}
+.setup label{display:flex;gap:12px;align-items:center;min-height:56px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer;font-weight:500}
+.setup label small{display:block;font-weight:400}
+.setup input{flex:none;width:22px;height:22px;accent-color:light-dark(#22202e,#ffd95c)}
+.stats{display:flex;flex-wrap:wrap;gap:4px 20px}
+.stat{display:flex;align-items:baseline;gap:6px}
+.stat .num{font-size:24px;line-height:1.1;order:2}
+.stat small{font-size:14px}
+nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1 1 0;max-width:170px;background:none;border:0;color:var(--mut);font:inherit;font-size:15px;min-height:60px;padding:6px 2px;cursor:pointer}
+nav button[aria-selected=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 4px 0 var(--head)}
+main{padding:0 16px 40px;margin-top:-44px!important}
+h2{font-size:24px;line-height:1.2;margin:28px 0 10px}
+.muted{color:var(--mut);font-size:14px}
+.tag{align-self:flex-start;display:inline-block;font-size:13px;padding:2px 9px;border-radius:6px;background:#ffd95c;color:#22202e;font-weight:500}
+.tag.t2{background:#cfe8ff}.tag.t3{background:#ffd0c8}
+.deck,.flash{position:relative;display:flex;flex-direction:column;width:100%;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:52px 20px 22px;text-align:left;font:inherit;box-shadow:5px 6px 0 -1px var(--sky),6px 7px 0 0 var(--line)}
+button.deck{cursor:pointer}
+.deck::before,.flash::before{content:"";position:absolute;left:24px;top:18px;width:16px;height:16px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 2px var(--mut)}
+.deck::after,.flash::after{content:"";position:absolute;left:18px;top:-16px;width:28px;height:44px;border:4px solid light-dark(#8d889c,#b9b4c9);border-radius:16px}
+.deck b{font-size:34px;line-height:1.15}
+.deck .go{align-self:flex-start;margin-top:16px;background:#22202e;color:#fff;border-radius:10px;padding:10px 18px;font-weight:500}
+:root[data-theme=dark] .go{background:#ffd95c;color:#22202e}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .deck .go{background:#ffd95c;color:#22202e}}
+.flash{min-height:300px;gap:14px}
+.flash .front{font-size:26px;line-height:1.35;word-break:keep-all}
+.flash .back{border-top:2px solid var(--rule);padding-top:14px}
+.flash ul{list-style:none;margin:0;padding:14px 0 0}.flash li{padding:5px 0;word-break:keep-all;overflow-wrap:anywhere}.flash li b{font-weight:700;margin-right:4px}
+.note{margin:auto 0 0;background:light-dark(#fff3c4,#3d3724);border-radius:10px;padding:10px 12px;font-size:15px;word-break:keep-all}
+details{margin-top:10px}summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:500}details .flash{min-height:0;margin:14px 0 20px}
+.topics{list-style:none;padding:0;margin:0}.topics li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.topics small{flex:none}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.btn{font:inherit;font-weight:500;min-height:52px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:1 1 130px}
+.btn.pri{background:#ffd95c;color:#22202e;border-color:#ffd95c}
+.btn.bad{color:var(--hot);border-color:var(--hot)}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.top{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.top h2{margin-top:0}
+.prog{display:flex;align-items:center;gap:12px;margin:18px 0 26px}
+.bar{flex:1;height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:light-dark(#22202e,#ffd95c)}
+.q{border-top:1px solid var(--line);padding:20px 0 14px}
+.top+.q{border-top:0}
+.q p{margin:10px 0 12px;font-weight:500;font-size:17px;word-break:keep-all}
+pre{background:var(--soft);border-radius:10px;padding:12px;font-size:13px;overflow-x:auto;margin:0 0 12px}
+.opt{display:block;width:100%;text-align:left;font:inherit;padding:11px 14px;min-height:48px;margin:8px 0;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.opt.right{border-color:var(--ok);background:light-dark(#e3f6ec,#17392a)}
+.opt.wrong{border-color:var(--hot);background:light-dark(#ffeae6,#45221f)}
+.exp{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:10px}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{font:inherit;font-size:15px;min-height:44px;padding:6px 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:#ffd95c;color:#22202e;border-color:#ffd95c;font-weight:700}
+.done{text-align:center;padding:36px 10px}
+.done .num{font-size:48px;line-height:1.1}
+.steps{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.steps li{border-top:6px solid var(--line);padding-top:8px;line-height:1.35;font-weight:500;word-break:keep-all}
+.steps li.ok{border-color:#ffd95c}
+.steps li b{display:none}
+@media(prefers-reduced-motion:no-preference){.flash,.opt{transition:background .15s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>SQLD 데일리</h1>
+<p class="sub">요약을 읽고, 문제로 확인해요</p>
+<button id="scope" hidden></button>
+<div class="stats">
+<div class="stat"><div class="num" id="sDue">0</div><small>읽을 카드</small></div>
+<div class="stat"><div class="num" id="sLearn">0</div><small>외운 카드</small></div>
+<div class="stat"><div class="num" id="sWrong">0</div><small>오답 노트</small></div>
+</div>
+</div></header>
+<main class="wrap" id="app"><p class="muted">불러오는 중</p></main>
+<nav role="tablist">
+<button role="tab" data-v="today">오늘</button>
+<button role="tab" data-v="cards">카드</button>
+<button role="tab" data-v="quiz">문제</button>
+<button role="tab" data-v="wrong">오답</button>
+</nav>
+<script>
+{
+const CARDS=[
+// 1과목
+[1,"데이터 모델링의 특징 3가지","추상화(Abstraction)\n단순화(Simplification)\n명확화(Clarity)"],
+[1,"데이터 모델링 3단계와 각 특징","개념적: 추상화 수준 가장 높음, 업무 중심, 전사적\n논리적: 정규화 수행, 키·속성·관계 정의, 재사용성 높음\n물리적: DBMS 특성, 성능·저장 공간 고려"],
+[1,"데이터 모델링의 3가지 관점","데이터 관점 (What)\n프로세스 관점 (How)\n데이터와 프로세스의 상관 관점 (Interaction)"],
+[1,"데이터 모델링 유의점 3가지","중복(Duplication)\n비유연성(Inflexibility)\n비일관성(Inconsistency)"],
+[1,"스키마 3단계 구조와 독립성","외부 – 개념 – 내부 스키마\n외부↔개념: 논리적 독립성\n개념↔내부: 물리적 독립성"],
+[1,"엔터티의 6가지 특징","1. 업무에서 필요하고 관리할 정보\n2. 유일한 식별자로 식별 가능\n3. 인스턴스 2개 이상\n4. 업무 프로세스가 이용\n5. 속성이 반드시 있음\n6. 다른 엔터티와 관계 1개 이상"],
+[1,"엔터티 분류: 유무형 기준","유형: 물리적 형태 (사원, 상품)\n개념: 형태 없는 개념 (조직, 보험상품)\n사건: 업무 중 발생 (주문, 청구)"],
+[1,"엔터티 분류: 발생 시점 기준","기본(키): 스스로 생성 (사원, 고객, 상품)\n중심: 기본에서 발생, 업무 중심 (계좌, 주문)\n행위: 부모 2개 이상, 자주 변경 (주문이력, 접속이력)"],
+[1,"엔터티 이름 짓는 규칙","업무 용어, 단수 명사, 약어 금지, 유일한 이름, 생성 의미대로"],
+[1,"속성의 정의","더 이상 분리되지 않는 최소 데이터 단위.\n한 인스턴스에서 한 속성은 한 개의 값만 가진다."],
+[1,"속성 분류: 특성 기준","기본: 업무에서 원래 있는 속성 (제품명, 가격)\n설계: 설계 시 만든 속성 (코드, 일련번호)\n파생: 다른 속성에서 계산 (합계). 적을수록 좋음"],
+[1,"속성 분류: 분해 여부","단일 속성\n복합 속성 (주소 = 시 + 구 + 동)\n다중값 속성 (취미 여러 개, 1정규형 위반 대상)"],
+[1,"도메인(Domain)","속성이 가질 수 있는 값의 범위.\n데이터 타입, 크기, 제약조건. CHECK로 구현."],
+[1,"관계 구성 요소","관계명, 차수(Cardinality: 1:1, 1:M, M:N), 선택성(Optionality: 필수/선택)"],
+[1,"존재에 의한 관계 vs 행위에 의한 관계","존재: 부서–사원 (소속되어 있음)\n행위: 고객–주문 (주문한다는 행위로 생김)"],
+[1,"주식별자의 4가지 특징","유일성, 최소성, 불변성, 존재성(NULL 불가)"],
+[1,"식별자 분류 4가지 기준","대표성: 주 / 보조\n생성 여부: 내부 / 외부\n속성 수: 단일 / 복합\n대체 여부: 본질 / 인조"],
+[1,"보조식별자","유일하게 식별 가능하지만 대표성이 없어 다른 엔터티와의 참조 관계 연결에 쓰지 않는 식별자"],
+[1,"식별 관계 vs 비식별 관계","식별: 부모 PK가 자식 PK의 일부 (IE 실선)\n비식별: 부모 PK가 자식의 일반 속성(FK) (IE 점선)"],
+[1,"비식별 관계를 고려하는 경우","부모 없이 자식이 생길 수 있을 때\n자식 PK를 독립적으로 쓰고 싶을 때\n식별 관계로 PK 속성이 너무 많아질 때"],
+[1,"1정규형","다중값·반복 그룹 제거. 모든 속성이 원자값."],
+[1,"2정규형","부분 함수 종속 제거.\n복합 PK의 일부만으로 결정되는 속성을 분리.\n(PK가 단일 컬럼이면 해당 없음)"],
+[1,"3정규형","이행 함수 종속 제거.\nPK → A → B 형태에서 A → B를 분리."],
+[1,"BCNF","모든 결정자가 후보키여야 함.\n후보키가 아닌 속성이 PK 일부를 결정하면 위반."],
+[1,"반정규화 절차","1. 반정규화 대상 조사\n2. 다른 방법 검토 (뷰, 클러스터링, 인덱스, 파티셔닝, 응용 프로그램)\n3. 반정규화 적용"],
+[1,"반정규화 기법 3분류","테이블: 병합, 분할(수직·수평), 중복 테이블 추가(통계·이력·부분)\n컬럼: 중복, 파생, 이력, PK에 의한 컬럼 추가\n관계: 중복 관계 추가"],
+[1,"수평 분할 vs 수직 분할","수평: 행 단위로 나눔 (월별 파티셔닝)\n수직: 컬럼 단위로 나눔 (자주 쓰는 컬럼만 분리)"],
+[1,"슈퍼/서브타입 변환 3가지","1:1 Type: 각각 테이블 (개별 처리 많을 때)\nPlus Type: 서브타입마다 슈퍼 속성 포함\nSingle Type: 하나로 통합 (전체 처리 많을 때)"],
+[1,"트랜잭션 ACID","원자성: 전부 되거나 전부 안 됨\n일관성: 실행 전후 DB가 일관된 상태\n고립성: 중간 결과를 다른 트랜잭션이 못 봄\n지속성: 커밋되면 영구 반영"],
+[1,"NULL과 집계 함수","SUM, AVG, MAX, MIN, COUNT(col)은 NULL 제외.\nCOUNT(*)만 NULL 행도 셈.\nNULL과 사칙연산 = NULL"],
+[1,"인조식별자의 단점","중복 데이터가 생겨도 막지 못함.\n본질식별자용 유니크 인덱스가 추가로 필요."],
+[1,"ERD 표기법 3가지","Peter Chen (1976, 최초)\nIE (정보공학, 까마귀발)\nBarker (케이스 방법론)"],
+[1,"상호배타적 관계","한 엔터티가 두 엔터티 중 하나와만 관계를 가짐.\n예: 주문은 개인고객 또는 법인고객 중 하나와만."],
+// 2과목
+[2,"SELECT 문 실행 순서","FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY"],
+[2,"DDL / DML / DCL / TCL","DDL: CREATE, ALTER, DROP, RENAME, TRUNCATE\nDML: SELECT, INSERT, UPDATE, DELETE, MERGE\nDCL: GRANT, REVOKE\nTCL: COMMIT, ROLLBACK, SAVEPOINT"],
+[2,"NOT IN과 NULL","NOT IN 서브쿼리 결과에 NULL이 하나라도 있으면 결과는 0건.\nX <> NULL 비교가 Unknown이 되기 때문.\nNOT EXISTS를 쓰면 안전."],
+[2,"NULLIF / COALESCE / NVL2","NULLIF(a,b): 같으면 NULL, 다르면 a\nCOALESCE(a,b,c): 처음으로 NULL 아닌 값\nNVL2(a,b,c): a가 NULL 아니면 b, NULL이면 c"],
+[2,"RANK / DENSE_RANK / ROW_NUMBER\n(100, 90, 90, 80)","RANK: 1, 2, 2, 4\nDENSE_RANK: 1, 2, 2, 3\nROW_NUMBER: 1, 2, 3, 4"],
+[2,"ROLLUP / CUBE / GROUPING SETS (A, B)","ROLLUP: (A,B), (A), 전체 – 순서 중요\nCUBE: (A,B), (A), (B), 전체\nGROUPING SETS: (A), (B)만"],
+[2,"ROWNUM","조건을 통과한 행에 1부터 차례로 붙는 번호.\nROWNUM = 1, ROWNUM <= 3: 가능\nROWNUM = 2, ROWNUM > 1: 항상 0건\nORDER BY보다 먼저 부여됨."],
+[2,"DELETE / TRUNCATE / DROP","DELETE: DML, 롤백 가능, WHERE 가능\nTRUNCATE: DDL, 롤백 불가, 구조 유지\nDROP: DDL, 테이블 구조까지 삭제"],
+[2,"LEFT JOIN과 WHERE 조건","LEFT JOIN: 왼쪽 행은 모두 남고, 짝이 없으면 오른쪽 컬럼이 NULL.\nWHERE에 오른쪽 테이블 조건을 걸면 NULL 행이 걸러져 INNER JOIN과 같아짐.\n왼쪽 행을 다 남기려면 조건을 ON 절에 넣기."],
+[2,"CONNECT BY PRIOR 방향","PRIOR 자식 = 부모 (PRIOR EMP_ID = MGR_ID): 순방향 (위→아래)\nPRIOR 부모 = 자식: 역방향 (아래→위)"],
+[2,"UNION vs UNION ALL","UNION: 중복 제거 (정렬 비용)\nUNION ALL: 중복 포함, 더 빠름\n결과 컬럼명은 첫 번째 SELECT 기준"],
+[2,"Oracle에서 NULL 정렬 위치","NULL을 가장 큰 값으로 취급.\nASC: 맨 뒤, DESC: 맨 앞 (SQL Server는 반대)"],
+[2,"NATURAL JOIN / USING 별칭 규칙","조인 컬럼에 테이블 별칭(C.CUST_ID)을 붙일 수 없음"],
+[2,"SUM() OVER (ORDER BY ...)의 기본 동작","누적 합계.\n기본 범위 RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW"],
+[2,"LAG / LEAD","LAG(col, n): n행 앞(이전) 값\nLEAD(col, n): n행 뒤(다음) 값"],
+[2,"PK와 UNIQUE 제약의 차이","PK = UNIQUE + NOT NULL, 테이블당 1개\nUNIQUE는 NULL 허용"],
+[2,"Oracle vs SQL Server 커밋","Oracle: DDL 실행 시 자동 커밋, DML은 명시적 커밋\nSQL Server: 기본 AUTO COMMIT"],
+// 튜닝
+[3,"결합 인덱스 (A, B)의 선두 컬럼 규칙","A로 먼저 정렬됨. WHERE에 A가 없으면 정상 Range Scan 불가.\n= 조건 컬럼을 앞에, 범위 조건 컬럼을 뒤에."],
+[3,"인덱스를 못 타는 대표 패턴","컬럼 가공 (SUBSTR, NVL, 연산)\n암시적 형변환\nLIKE '%값' (앞쪽 %)\n부정 조건 (<>, NOT IN)"],
+[3,"NESTED LOOPS 조인","선행 1행마다 후행을 인덱스로 탐색.\n소량, 후행 조인 컬럼 인덱스, OLTP에 유리."],
+[3,"HASH JOIN","작은 쪽으로 해시 테이블(Build), 큰 쪽으로 대조(Probe).\n대량, = 조인, 인덱스 없을 때 유리."],
+[3,"SORT MERGE JOIN","양쪽을 조인 키로 정렬 후 병합.\n비등치 조인(>, <)이나 이미 정렬된 경우."],
+[3,"실행계획 읽는 순서","가장 안쪽(들여쓴) 것부터 바깥으로.\n같은 깊이면 위에서 아래로."],
+[3,"E-Rows와 A-Rows","E-Rows: 옵티마이저가 예상한 행 수\nA-Rows: 실제로 나온 행 수\n차이가 크면 예측이 틀린 것. 통계 정보가 오래됐는지 먼저 확인."],
+[3,"힌트가 무시되는 흔한 이유","테이블 별칭이 있는데 힌트에 테이블명을 씀.\n문법 오류여도 에러 없이 무시됨."],
+[3,"Buffers (실행계획 통계)","읽은 블록 수 (논리적 I/O).\n튜닝의 핵심 지표: 이 수를 줄이는 것."],
+[3,"실행계획 확인 방법","EXPLAIN PLAN FOR ... 후 DBMS_XPLAN.DISPLAY\n실제 통계: GATHER_PLAN_STATISTICS 힌트 + DISPLAY_CURSOR(NULL,NULL,'ALLSTATS LAST')"],
+// SQLP 3과목 심화 (4)
+[4, "Oracle 메모리 구조", "SGA: 모든 프로세스가 공유\nPGA: 프로세스 전용 (정렬, 해시 작업)\nDB 버퍼 캐시: 데이터 블록 보관\nShared Pool: 실행계획과 딕셔너리 정보 보관\nRedo 로그 버퍼: 변경 기록 보관"],
+[4, "블록 단위 I/O", "읽고 쓰는 최소 단위는 행이 아니라 블록.\nSequential 액세스: 이어진 순서대로 읽음\nRandom 액세스: 한 건을 읽으려고 블록을 하나씩 찾아감"],
+[4, "Single Block I/O와 Multiblock I/O", "Single Block: 한 번에 한 블록. 인덱스 스캔, ROWID로 테이블 읽기\nMultiblock: 한 번에 여러 블록. Table Full Scan, Index Fast Full Scan"],
+[4, "논리적 I/O와 버퍼 캐시 히트율", "논리적 I/O: 읽은 블록 총수 (메모리 + 디스크)\n물리적 I/O: 그중 디스크에서 읽은 블록 수\n히트율: (1 - 물리적 I/O ÷ 논리적 I/O) × 100"],
+[4, "소프트 파싱과 하드 파싱", "소프트 파싱: 캐시에 있는 실행계획을 재사용\n하드 파싱: 최적화와 실행계획 생성까지 모두 수행"],
+[4, "바인드 변수", "값을 :변수로 받아 하나의 실행계획을 공유.\n장점: 하드 파싱 감소, OLTP에 필수\n단점: 값의 분포를 반영한 실행계획을 고르기 어려움"],
+[4, "SQL 트레이스와 TKPROF", "Parse / Execute / Fetch 단계별로 집계.\ncpu: CPU 시간\nelapsed: 전체 경과 시간\ndisk: 디스크에서 읽은 블록\nquery + current: 논리적 I/O\nrows: 처리한 행 수"],
+[4, "응답 시간 분석", "Response Time = Service Time + Wait Time\nService Time: CPU를 쓴 시간\nWait Time: I/O, Lock 등을 기다린 시간"],
+[4, "B*Tree 인덱스 구조", "루트 → 브랜치 → 리프 블록.\n리프: 인덱스 키 값과 ROWID를 저장\n리프끼리 양방향 연결 리스트라 양쪽으로 읽을 수 있음"],
+[4, "인덱스 스캔 종류", "Range Scan: 리프의 필요한 범위만\nUnique Scan: 유니크 인덱스를 = 로 한 건\nFull Scan: 리프 전체를 순서대로\nSkip Scan: 선두 컬럼 조건이 없을 때 건너뛰며\nFast Full Scan: 세그먼트 전체를 Multiblock으로"],
+[4, "Index Fast Full Scan", "인덱스 전체를 Multiblock I/O로 읽음.\n물리적으로 저장된 순서로 읽어 빠르지만 결과가 정렬되지 않음.\n필요한 컬럼이 모두 인덱스에 있을 때만 가능."],
+[4, "클러스터링 팩터", "인덱스 순서와 테이블에 저장된 순서가 비슷한 정도.\n좋음: 값이 테이블 블록 수에 가까움\n나쁨: 값이 행 수에 가까움"],
+[4, "인덱스 손익분기점", "인덱스로 읽는 것이 Table Full Scan보다 느려지는 지점.\n원인 1: 인덱스는 Random 액세스, Full Scan은 Sequential 액세스\n원인 2: 인덱스는 Single Block I/O, Full Scan은 Multiblock I/O"],
+[4, "인덱스 액세스 조건과 필터 조건", "액세스 조건: 스캔 시작점과 끝점을 정함 (스캔 범위를 줄임)\n필터 조건: 스캔한 뒤 버릴지 정함\n테이블 필터: 테이블까지 가서 버릴지 정함"],
+[4, "결합 인덱스 설계 순서", "1. 조건절에 항상 또는 자주 쓰는 컬럼\n2. = 조건으로 쓰는 컬럼을 앞에\n3. 범위 조건 컬럼은 뒤에\n4. 소트를 생략할 수 있는지 검토"],
+[4, "테이블 액세스 줄이기", "인덱스에 컬럼 추가: 테이블에 가기 전에 거름\n커버링 인덱스: 필요한 컬럼이 모두 인덱스에 있어 테이블을 안 읽음\nIOT: 테이블을 인덱스 구조로 저장\n클러스터: 같은 값의 행을 한곳에 모아 저장"],
+[4, "인덱스로 소트 생략하기", "인덱스는 이미 정렬되어 있어 ORDER BY 연산을 생략할 수 있음.\n방법: = 조건 컬럼 + ORDER BY 컬럼 순으로 인덱스 구성\n확인: 실행계획에 SORT ORDER BY가 없음"],
+[4, "비트맵 인덱스", "값마다 비트맵으로 행의 위치를 표시.\n유리: 값의 종류가 적은 컬럼, 여러 조건을 AND/OR로 묶는 DW 조회\n불리: 변경이 잦은 OLTP"],
+[4, "스칼라 서브쿼리와 캐싱", "SELECT 절에서 값 하나를 돌려주는 서브쿼리.\n입력값과 결과를 캐시에 저장해 같은 입력이면 다시 실행하지 않음.\n효과적: 입력값의 종류가 적을 때 (코드명 조회 등)"],
+[4, "세미 조인과 안티 조인", "세미 조인: EXISTS, IN. 짝이 하나라도 있으면 그 행에서 멈춤\n안티 조인: NOT EXISTS, NOT IN. 짝이 없는 행만 남김"],
+[4, "CBO와 통계 정보", "CBO: 비용이 가장 낮은 실행계획을 고르는 옵티마이저\n테이블 통계: 행 수, 블록 수\n컬럼 통계: NDV, 최솟값·최댓값, NULL 수, 히스토그램\n인덱스 통계: 높이, 리프 블록 수, 클러스터링 팩터"],
+[4, "선택도와 카디널리티", "선택도(= 조건): 1 ÷ NDV (히스토그램이 없을 때)\n카디널리티: 총 행 수 × 선택도"],
+[4, "쿼리 변환", "서브쿼리 Unnesting: 서브쿼리를 조인으로 풀기\n뷰 Merging: 뷰를 메인 쿼리와 합치기\n조건절 Pushing: 조건을 뷰 안으로 밀어 넣기"],
+[4, "파티션 종류와 Pruning", "Range: 범위로 나눔 (거래일자)\nHash: 해시 함수로 고르게 분산 (고객번호)\nList: 값 목록으로 나눔 (지역코드)\nPruning: 조건에 맞는 파티션만 읽음"],
+[4, "로컬 인덱스와 글로벌 인덱스", "로컬: 테이블 파티션과 1:1로 대응. 파티션 관리가 쉬움\n글로벌: 테이블과 독립적으로 구성. 파티션을 DROP하면 기본적으로 못 쓰는 상태(UNUSABLE)가 됨"],
+[4, "대량 INSERT와 병렬 처리", "INSERT /*+ APPEND */ SELECT: Direct Path로 버퍼 캐시를 거치지 않고 저장\nNOLOGGING: Direct Path일 때 Redo를 최소화\nPARALLEL: 여러 프로세스가 나누어 처리"],
+[4, "Top N과 페이징 처리", "인라인 뷰에서 정렬한 뒤 바깥에서 ROWNUM으로 자름.\nCOUNT STOPKEY: 필요한 건수만 읽고 멈춤\n소트까지 생략하려면 ORDER BY에 맞는 인덱스가 필요"],
+[4, "Lock의 종류와 블로킹", "공유(S) Lock: 다른 공유 Lock과 함께 걸 수 있음\n배타(X) Lock: 어떤 Lock과도 함께 걸 수 없음\n블로킹: 먼저 걸린 Lock 때문에 기다리는 상태\n교착상태: 서로 상대의 Lock을 기다리는 상태"],
+[4, "트랜잭션 격리 수준", "Read Uncommitted: Dirty Read까지 모두 발생\nRead Committed: Dirty Read 방지 (Oracle 기본값)\nRepeatable Read: Non-Repeatable Read까지 방지\nSerializable: Phantom Read까지 모두 방지"],
+[4, "동시성 제어와 다중 버전", "비관적: 읽을 때 미리 Lock (SELECT ... FOR UPDATE)\n낙관적: 저장할 때 값이 바뀌었는지 확인\nMVCC: 변경 전 값을 Undo에서 만들어 읽어, 읽기와 쓰기가 서로 막지 않음"]
+];
+const Q=[
+// 1과목
+[1,"엔터티의 특징으로 옳지 않은 것은?",null,["업무에서 필요하고 관리하고자 하는 정보여야 한다","인스턴스가 1개 이상이면 엔터티가 될 수 있다","반드시 속성을 가져야 한다","다른 엔터티와 최소 1개 이상의 관계가 있어야 한다"],1,"엔터티는 인스턴스가 2개 이상인 집합이어야 합니다. 1개뿐이면 엔터티로 보지 않습니다."],
+[1,"발생 시점에 따른 엔터티 분류에서 '주문'은?",null,["기본 엔터티","중심 엔터티","행위 엔터티","개념 엔터티"],1,"주문·계약·계좌처럼 기본 엔터티(고객, 상품)에서 발생해 업무의 중심이 되는 것은 중심 엔터티입니다. 개념 엔터티는 유무형 기준의 분류입니다."],
+[1,"다음 중 행위 엔터티의 예로 가장 적절한 것은?",null,["사원","상품","주문이력","부서"],2,"행위 엔터티는 부모 엔터티가 2개 이상이고 자주 변경되는 이력성 데이터입니다. 주문이력, 접속이력이 대표 예시입니다."],
+[1,"유무형에 따른 분류에서 '보험상품'은?",null,["유형 엔터티","개념 엔터티","사건 엔터티","행위 엔터티"],1,"물리적 형태 없이 개념으로만 존재하는 조직, 보험상품은 개념 엔터티입니다."],
+[1,"다음 중 파생 속성은?",null,["상품명","주문총금액","주문일련번호","고객명"],1,"주문총금액은 다른 속성(단가 × 수량)에서 계산되는 파생 속성입니다. 주문일련번호는 설계 속성입니다."],
+[1,"주식별자의 특징이 아닌 것은?",null,["유일성","최소성","불변성","다양성"],3,"주식별자 4가지 특징은 유일성, 최소성, 불변성, 존재성입니다."],
+[1,"식별 관계에 대한 설명으로 옳은 것은?",null,["부모 엔터티의 PK가 자식 엔터티의 일반 속성이 된다","부모 엔터티의 PK가 자식 엔터티의 PK 일부가 된다","IE 표기법에서 점선으로 표시한다","부모 없이 자식이 생성될 수 있을 때 사용한다"],1,"식별 관계는 부모 PK가 자식 PK에 포함되고 실선으로 표시합니다. 나머지는 모두 비식별 관계의 설명입니다."],
+[1,"다음 테이블이 위반한 정규형은?","수강(학번, 과목코드, 성적, 과목명)\nPK = (학번, 과목코드)\n과목명은 과목코드만으로 결정된다",["1정규형","2정규형","3정규형","BCNF"],1,"복합 PK의 일부(과목코드)만으로 과목명이 결정되는 부분 함수 종속이므로 2정규형 위반입니다."],
+[1,"다음 테이블이 위반한 정규형은?","사원(사번, 부서코드, 부서명)\nPK = 사번\n부서명은 부서코드로 결정된다",["1정규형","2정규형","3정규형","정규형을 모두 만족한다"],2,"사번 → 부서코드 → 부서명의 이행 함수 종속이므로 3정규형 위반입니다. PK가 단일 컬럼이라 2정규형은 해당되지 않습니다."],
+[1,"다음 테이블이 위반한 정규형은?","고객(고객ID, 이름, 전화번호)\n전화번호 값 예: '010-1111-2222, 02-333-4444'",["1정규형","2정규형","3정규형","BCNF"],0,"한 칸에 값이 여러 개 들어 있는 다중값이므로 1정규형(원자값) 위반입니다."],
+[1,"반정규화에 대한 설명으로 옳지 않은 것은?",null,["조회 성능을 높이기 위해 수행한다","데이터 무결성이 깨질 위험이 있다","반정규화 전에 뷰, 인덱스, 클러스터링 등을 먼저 검토한다","반정규화를 하면 데이터 무결성이 더 높아진다"],3,"반정규화는 중복을 허용하므로 무결성이 깨질 위험을 감수합니다. 무결성이 높아지지 않습니다."],
+[1,"외부 스키마와 개념 스키마 사이의 독립성은?",null,["물리적 독립성","논리적 독립성","내부 독립성","개념적 독립성"],1,"외부↔개념은 논리적 독립성, 개념↔내부는 물리적 독립성입니다."],
+[1,"정규화를 수행하는 데이터 모델링 단계는?",null,["개념적 모델링","논리적 모델링","물리적 모델링","요구사항 분석"],1,"논리적 모델링에서 키·속성·관계를 정의하고 정규화를 수행합니다."],
+[1,"관계의 구성 요소가 아닌 것은?",null,["관계명","차수(Cardinality)","선택성(Optionality)","도메인"],3,"도메인은 속성의 값 범위입니다. 관계는 관계명, 차수, 선택성으로 구성됩니다."],
+[1,"슈퍼/서브타입을 하나의 테이블로 통합하는 방식은?",null,["1:1 Type","Plus Type","Single Type (All in One)","Identity Type"],2,"Single Type은 전체를 한꺼번에 처리하는 일이 많을 때 씁니다."],
+[1,"데이터 모델링 유의점이 아닌 것은?",null,["중복","비유연성","비일관성","추상화"],3,"유의점은 중복, 비유연성, 비일관성입니다. 추상화는 데이터 모델링의 특징입니다."],
+[1,"다음 SQL의 결과는?","T 테이블의 C 컬럼 값: 10, NULL, 20\nSELECT AVG(C) FROM T;",["10","15","NULL","오류"],1,"AVG는 NULL을 제외하고 (10+20)/2 = 15를 계산합니다."],
+[1,"인조식별자를 사용할 때의 단점으로 옳은 것은?",null,["PK가 복잡해진다","중복 데이터가 생겨도 막지 못할 수 있다","조인 시 컬럼이 많아진다","식별자 값이 자주 바뀐다"],1,"일련번호만으로는 같은 데이터가 두 번 들어와도 구별되어 중복을 막지 못합니다. 본질식별자용 유니크 인덱스가 따로 필요합니다."],
+[1,"트랜잭션 ACID 중 '모두 수행되거나 전혀 수행되지 않아야 한다'는?",null,["원자성","일관성","고립성","지속성"],0,"원자성(Atomicity)입니다."],
+[1,"보조식별자에 대한 설명으로 옳은 것은?",null,["NULL을 허용하지 않는 유일한 식별자다","유일하지만 대표성이 없어 참조 관계 연결에 쓰지 않는다","다른 엔터티로부터 받아온 식별자다","여러 속성으로 구성된 식별자다"],1,"③은 외부식별자, ④는 복합식별자의 설명입니다."],
+// 2과목
+[2,"SELECT 문의 논리적 실행 순서로 옳은 것은?",null,["SELECT → FROM → WHERE → GROUP BY","FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY","FROM → SELECT → WHERE → ORDER BY","FROM → WHERE → SELECT → GROUP BY → ORDER BY"],1,"그래서 WHERE에서는 SELECT 별칭을 못 쓰고 ORDER BY에서는 쓸 수 있습니다."],
+[2,"TRUNCATE TABLE의 분류는?",null,["DML","DDL","DCL","TCL"],1,"TRUNCATE는 DDL이며 Oracle에서는 자동 커밋되어 롤백할 수 없습니다."],
+[2,"다음 SQL의 결과 건수는?","A 테이블 X 값: 1, 2, 3\nSELECT * FROM A WHERE X NOT IN (1, NULL);",["2건","1건","0건","오류"],2,"X <> 1 AND X <> NULL에서 NULL 비교가 Unknown이 되어 모든 행이 제외됩니다."],
+[2,"점수가 100, 90, 90, 80일 때 DENSE_RANK 결과는?",null,["1, 2, 2, 4","1, 2, 2, 3","1, 2, 3, 4","1, 1, 2, 3"],1,"DENSE_RANK는 동점 뒤 순위를 건너뛰지 않습니다. RANK라면 1, 2, 2, 4입니다."],
+[2,"GROUP BY ROLLUP(A, B)가 만드는 집계 단위는?",null,["(A,B), (A), (B), 전체","(A,B), (A), 전체","(A), (B)","(A,B), (B), 전체"],1,"ROLLUP은 오른쪽부터 하나씩 빼며 소계를 만듭니다. ①은 CUBE, ③은 GROUPING SETS입니다."],
+[2,"다음 결과로 옳은 것은?","C 컬럼 값: 10, NULL, 10\nSELECT COUNT(*), COUNT(C), COUNT(DISTINCT C) FROM T;",["3, 3, 2","3, 2, 1","2, 2, 1","3, 2, 2"],1,"COUNT(*)=3, COUNT(C)는 NULL 제외 2, DISTINCT는 10 하나라 1입니다."],
+[2,"NULLIF(10, 10)의 결과는?",null,["10","0","NULL","1"],2,"두 값이 같으면 NULL, 다르면 첫 번째 값을 돌려줍니다."],
+[2,"다음 LEFT JOIN의 결과 행 수는?","CUST: 고객 1, 2, 3\nTRX: 고객1 거래 2건, 고객2 거래 0건, 고객3 거래 1건\nSELECT * FROM CUST C LEFT JOIN TRX T ON T.CUST_ID = C.CUST_ID;",["3","4","5","6"],1,"고객1 2행 + 고객2 1행(TRX 컬럼은 NULL) + 고객3 1행 = 4행입니다."],
+[2,"SELECT * FROM EMP WHERE ROWNUM = 2; 의 결과는?",null,["두 번째 행 1건","처음 2건","0건","오류"],2,"첫 행에 ROWNUM 1이 붙지 못하고 버려지면 다음 행도 1이 되므로 2는 영원히 나오지 않습니다."],
+[2,"UNION 결과의 컬럼명은 어디를 따르는가?",null,["첫 번째 SELECT","마지막 SELECT","컬럼명이 같아야만 실행된다","알파벳순 앞선 이름"],0,"집합 연산 결과의 컬럼명은 첫 번째 SELECT 기준입니다."],
+[2,"다음 계층형 질의의 전개 방향은?","START WITH MGR_ID IS NULL\nCONNECT BY PRIOR EMP_ID = MGR_ID",["순방향 (관리자 → 부하)","역방향 (부하 → 관리자)","양방향","오류"],0,"PRIOR가 자식 쪽 키(EMP_ID)에 붙어 '이전 행의 EMP_ID = 현재 행의 MGR_ID'이므로 위에서 아래로 내려갑니다."],
+[2,"다음 SQL에서 RUN_SUM 결과는?","DT: 1일, 2일, 3일 / AMT: 100, 200, 300\nSELECT SUM(AMT) OVER (ORDER BY DT) AS RUN_SUM FROM T;",["600, 600, 600","100, 300, 600","100, 200, 300","600, 500, 300"],1,"OVER에 ORDER BY가 있으면 기본 범위가 처음부터 현재 행까지라 누적 합계가 됩니다."],
+[2,"Oracle에서 ORDER BY COL ASC 시 NULL의 위치는?",null,["맨 앞","맨 뒤","제외됨","오류"],1,"Oracle은 NULL을 가장 큰 값으로 취급합니다. SQL Server는 반대로 가장 작은 값입니다."],
+[2,"다음 실행 후 T 테이블에 남는 행 수는?","(T는 빈 테이블)\nINSERT INTO T VALUES (1);\nSAVEPOINT A;\nINSERT INTO T VALUES (2);\nROLLBACK TO A;\nCOMMIT;",["0","1","2","오류"],1,"ROLLBACK TO A는 A 이후 작업(2 삽입)만 취소하므로 1행이 커밋됩니다."],
+[2,"LEFT JOIN 결과에서 고객이 사라지는 원인으로 가장 적절한 것은?","SELECT C.CUST_ID, T.AMT\n  FROM CUST C LEFT JOIN TRX T ON T.CUST_ID = C.CUST_ID\n WHERE T.CHANNEL = 'APP';",["CUST_ID에 인덱스가 없어서","WHERE에 오른쪽 테이블 조건이 있어 NULL 행이 걸러져서","LEFT JOIN은 원래 일부 행을 버려서","SELECT에 T.AMT가 있어서"],1,"T.CHANNEL = 'APP' 조건을 ON 절로 옮겨야 거래 없는 고객도 남습니다."],
+// 튜닝
+[3,"인덱스 IX(GRADE, JOIN_DT)가 있을 때 정상적인 Index Range Scan이 어려운 조건은?",null,["WHERE GRADE = 'VIP'","WHERE GRADE = 'VIP' AND JOIN_DT >= DATE '2025-01-01'","WHERE JOIN_DT >= DATE '2025-01-01'","WHERE GRADE IN ('VIP','GOLD')"],2,"선두 컬럼 GRADE 조건이 없으면 정상 Range Scan을 못 하고 Skip Scan이나 Full Scan을 검토하게 됩니다."],
+[3,"JOIN_DT 인덱스를 탈 수 있게 고친 조건으로 옳은 것은?","원래: WHERE TO_CHAR(JOIN_DT,'YYYY') = '2025'",["WHERE SUBSTR(JOIN_DT,1,4) = '2025'","WHERE JOIN_DT >= DATE '2025-01-01' AND JOIN_DT < DATE '2026-01-01'","WHERE TRUNC(JOIN_DT,'YYYY') = DATE '2025-01-01'","WHERE EXTRACT(YEAR FROM JOIN_DT) = 2025"],1,"컬럼은 그대로 두고 상수 쪽을 범위로 바꿔야 인덱스를 씁니다. 나머지는 모두 컬럼을 가공합니다."],
+[3,"CUST_ID가 VARCHAR2일 때 WHERE CUST_ID = 123 의 문제는?",null,["문법 오류가 난다","암시적 형변환으로 컬럼이 가공되어 인덱스를 못 탈 수 있다","결과가 항상 0건이다","문제 없다"],1,"Oracle은 문자와 숫자 비교 시 문자 컬럼을 숫자로 바꿉니다. 그러면 TO_NUMBER(CUST_ID) = 123처럼 컬럼이 가공됩니다."],
+[3,"대량 데이터를 = 조건으로 조인하고 조인 컬럼에 인덱스가 없을 때 유리한 방식은?",null,["NESTED LOOPS","HASH JOIN","CARTESIAN","INDEX UNIQUE SCAN"],1,"HASH JOIN은 작은 쪽으로 해시 테이블을 만들어 대량 등치 조인에 유리합니다."],
+[3,"실행계획에서 가장 먼저 실행되는 단계는?","0 SELECT STATEMENT\n1  HASH JOIN\n2   TABLE ACCESS FULL  CUST\n3   TABLE ACCESS FULL  TRX",["0","1","2","3"],2,"가장 안쪽 깊이의 2와 3 중 위에 있는 2(CUST)가 먼저 읽혀 해시 테이블(Build)이 됩니다."],
+[3,"실행계획에서 E-Rows 10, A-Rows 500,000이다. 먼저 의심할 것은?",null,["힌트 문법 오류","통계 정보가 오래되었거나 부정확함","인덱스가 너무 많음","네트워크 지연"],1,"옵티마이저가 건수를 크게 잘못 예측한 것이라 통계 정보부터 확인합니다."],
+[3,"다음 힌트가 적용되지 않는 이유는?","SELECT /*+ INDEX(TRX IX_TRX_01) */ *\n  FROM TRX T\n WHERE T.CUST_ID = 'C001';",["인덱스명이 대문자라서","별칭 T가 있는데 힌트에 테이블명 TRX를 써서","WHERE 조건이 하나라서","SELECT *를 써서"],1,"별칭을 준 테이블은 힌트에도 별칭을 써야 합니다: INDEX(T IX_TRX_01). 잘못된 힌트는 에러 없이 무시됩니다."],
+[3,"NESTED LOOPS 조인이 유리한 경우는?",null,["양쪽 모두 수백만 건을 전부 조인할 때","선행 결과가 소량이고 후행 조인 컬럼에 인덱스가 있을 때","비등치(>) 조인일 때","조인 컬럼에 인덱스가 전혀 없을 때"],1,"NL 조인은 선행 1행마다 후행을 인덱스로 찾으므로 소량·OLTP 조회에 유리합니다."],
+[3,"실행계획 통계의 Buffers가 의미하는 것은?",null,["실행 시간(초)","읽은 블록 수 (논리적 I/O)","반환한 행 수","정렬에 쓴 메모리"],1,"튜닝의 목표는 대개 Buffers를 줄이는 것입니다."],
+[3,"2025년 가입 고객의 등급별 인원을 구하는 SQL로 옳은 것은?",null,["SELECT GRADE, COUNT(*) FROM CUST WHERE JOIN_DT >= DATE '2025-01-01' AND JOIN_DT < DATE '2026-01-01' GROUP BY GRADE","SELECT GRADE, COUNT(*) FROM CUST GROUP BY GRADE WHERE JOIN_DT >= DATE '2025-01-01'","SELECT GRADE, CUST_NM, COUNT(*) FROM CUST WHERE JOIN_DT >= DATE '2025-01-01' GROUP BY GRADE","SELECT GRADE, COUNT(*) FROM CUST HAVING JOIN_DT >= DATE '2025-01-01'"],0,"②는 WHERE가 GROUP BY 뒤에 있어 오류, ③은 CUST_NM이 GROUP BY에 없어 오류, ④는 GROUP BY 없이 행 조건을 HAVING에 써서 오류입니다."],
+// 카드마다 확인 문제가 하나 이상 있도록 추가 (순서를 바꾸면 저장된 기록이 어긋남)
+[1, "데이터 모델링의 특징으로 옳지 않은 것은?", null, ["추상화", "단순화", "명확화", "복잡화"], 3, "특징은 추상화, 단순화, 명확화입니다. 모델링은 복잡한 현실을 단순하게 표현하는 일입니다."],
+[1, "'업무가 실제로 하는 일을 어떻게 처리하는가'를 보는 모델링 관점은?", null, ["데이터 관점", "프로세스 관점", "상관 관점", "저장 관점"], 1, "데이터 관점은 What, 프로세스 관점은 How, 상관 관점은 둘 사이의 영향(Interaction)입니다."],
+[1, "엔터티 이름을 짓는 방법으로 옳지 않은 것은?", null, ["현업의 업무 용어를 쓴다", "단수 명사를 쓴다", "짧게 쓰기 위해 약어를 쓴다", "모든 엔터티에서 유일한 이름을 쓴다"], 2, "엔터티 이름에는 가능하면 약어를 쓰지 않습니다."],
+[1, "속성에 대한 설명으로 옳은 것은?", null, ["한 속성은 여러 개의 속성값을 가질 수 있다", "의미상 더 이상 분리되지 않는 최소 데이터 단위다", "인스턴스의 집합이다", "엔터티 사이의 연관성이다"], 1, "한 인스턴스에서 한 속성은 한 개의 값만 가집니다. ③은 엔터티, ④는 관계의 설명입니다."],
+[1, "'주소'를 시, 구, 동으로 나눌 수 있을 때 주소는 어떤 속성인가?", null, ["복합 속성", "단일 속성", "다중값 속성", "파생 속성"], 0, "여러 의미 있는 속성으로 나눌 수 있으면 복합 속성입니다. 다중값 속성은 같은 종류의 값이 여러 개인 경우입니다."],
+[1, "도메인에 대한 설명으로 옳은 것은?", null, ["엔터티 사이의 관계 수", "테이블을 소유한 계정", "속성이 가질 수 있는 값의 범위", "인스턴스를 구별하는 속성"], 2, "도메인은 속성의 데이터 타입, 크기, 제약조건을 정한 값의 범위입니다."],
+[1, "다음 중 '행위에 의한 관계'는?", null, ["사원은 부서에 소속된다", "고객이 상품을 주문한다", "학생은 학과에 속한다", "직원은 지점에 소속된다"], 1, "주문이라는 행위로 생긴 관계입니다. 나머지는 소속되어 있는 상태, 즉 존재에 의한 관계입니다."],
+[1, "식별자를 본질식별자와 인조식별자로 나누는 기준은?", null, ["대표성 여부", "스스로 생성되었는지 여부", "속성의 수", "대체 여부"], 3, "대표성은 주/보조, 생성 여부는 내부/외부, 속성 수는 단일/복합, 대체 여부는 본질/인조로 나눕니다."],
+[1, "비식별 관계로 설정하는 것이 적절한 경우는?", null, ["부모 없이도 자식 데이터가 생길 수 있을 때", "자식이 부모 PK를 반드시 PK로 써야 할 때", "부모와 자식이 항상 함께 생기고 사라질 때", "부모 PK를 자식 PK에 포함해야 구별될 때"], 0, "부모가 없어도 자식이 생길 수 있다면 부모 PK는 자식의 일반 속성(FK)이 되어야 합니다."],
+[1, "다음 테이블에 대한 설명으로 옳은 것은?", "수강지도(학번, 과목, 교수)\nPK = (학번, 과목)\n교수는 한 과목만 담당한다 (교수 → 과목)", ["1정규형 위반이다", "2정규형 위반이다", "3정규형은 만족하지만 BCNF 위반이다", "BCNF를 만족한다"], 2, "교수는 과목을 결정하지만 후보키가 아니므로 '모든 결정자가 후보키'라는 BCNF를 어깁니다."],
+[1, "다음 중 컬럼 반정규화 기법은?", null, ["테이블 병합", "파생 컬럼 추가", "중복 관계 추가", "수평 분할"], 1, "병합과 분할은 테이블 반정규화, 중복 관계 추가는 관계 반정규화입니다."],
+[1, "거래 테이블을 월별로 나누어 저장하는 것은?", null, ["수직 분할", "테이블 병합", "수평 분할", "중복 컬럼 추가"], 2, "행을 기준으로 나누므로 수평 분할입니다. 컬럼을 기준으로 나누면 수직 분할입니다."],
+[1, "까마귀발 모양으로 관계의 N쪽을 표시하는 ERD 표기법은?", null, ["Peter Chen 표기법", "UML 클래스 다이어그램", "순서도", "IE 표기법"], 3, "IE(정보공학) 표기법의 특징입니다. Peter Chen 표기법은 1976년에 나온 최초의 표기법입니다."],
+[1, "'하나의 주문은 개인고객 또는 법인고객 중 하나와만 관계를 가진다'는 어떤 관계인가?", null, ["상호배타적 관계", "식별 관계", "자기 참조 관계", "다대다 관계"], 0, "두 엔터티 중 하나와만 관계를 가질 수 있으면 상호배타적 관계입니다."],
+[2, "테이블의 모든 행을 지우되 구조는 남기고, Oracle에서 롤백할 수 없는 명령은?", null, ["DELETE", "TRUNCATE", "DROP", "ROLLBACK"], 1, "DELETE는 롤백할 수 있고, DROP은 구조까지 지웁니다."],
+[2, "오류가 나는 SQL은?", "CUST와 TRX의 공통 컬럼은 CUST_ID 하나다", ["SELECT CUST_ID FROM CUST NATURAL JOIN TRX", "SELECT CUST_ID FROM CUST JOIN TRX USING (CUST_ID)", "SELECT C.CUST_ID FROM CUST C JOIN TRX T USING (CUST_ID)", "SELECT C.CUST_ID FROM CUST C JOIN TRX T ON C.CUST_ID = T.CUST_ID"], 2, "USING에 쓴 컬럼 앞에는 별칭을 붙일 수 없습니다. ON 절을 쓴 ④는 별칭을 붙여야 합니다."],
+[2, "2월 행의 PREV 값은?", "MM: 1월, 2월, 3월 / AMT: 100, 250, 300\nSELECT MM, LAG(AMT, 1) OVER (ORDER BY MM) AS PREV FROM T;", ["100", "250", "300", "NULL"], 0, "LAG는 이전 행의 값을 가져오므로 1월의 100입니다. NULL이 되는 것은 이전 행이 없는 1월입니다."],
+[2, "PRIMARY KEY와 UNIQUE에 대한 설명으로 옳은 것은?", null, ["둘 다 NULL을 허용한다", "UNIQUE는 테이블에 하나만 만들 수 있다", "PK 컬럼에는 중복 값이 들어갈 수 있다", "PK는 NULL을 허용하지 않고 테이블에 하나만 만들 수 있다"], 3, "PK는 UNIQUE와 NOT NULL을 합친 제약이며 테이블당 하나입니다. UNIQUE는 여러 개 만들 수 있습니다."],
+[2, "Oracle에서 다음을 실행한 뒤 T의 행 수는?", "(T는 빈 테이블, 자동 커밋 꺼짐)\nINSERT INTO T VALUES (1);\nCREATE TABLE X (C NUMBER);\nROLLBACK;", ["0", "1", "2", "오류"], 1, "Oracle은 DDL(CREATE)을 실행할 때 자동 커밋하므로 앞의 INSERT가 이미 확정되어 롤백되지 않습니다."],
+[3, "대량 데이터를 비등치 조건(>, <)으로 조인할 때 HASH JOIN 대신 쓸 수 있는 방식은?", null, ["INDEX UNIQUE SCAN", "HASH GROUP BY", "SORT MERGE JOIN", "TABLE ACCESS BY ROWID"], 2, "HASH JOIN은 등치(=) 조인에만 쓸 수 있습니다. SORT MERGE JOIN은 비등치 조인도 처리합니다."],
+[3, "SQL이 실제로 실행된 뒤의 A-Rows와 Buffers를 확인하는 방법은?", null, ["EXPLAIN PLAN FOR 실행 후 DBMS_XPLAN.DISPLAY", "DESC 테이블명", "SELECT * FROM USER_TABLES", "GATHER_PLAN_STATISTICS 힌트로 실행 후 DBMS_XPLAN.DISPLAY_CURSOR"], 3, "EXPLAIN PLAN은 SQL을 실행하지 않고 예상 계획만 보여 줍니다."],
+// SQLP 3과목 심화 (4)
+[4, "SQL의 실행계획을 저장해 두고 재사용하는 영역은?", null, ["PGA", "Shared Pool의 라이브러리 캐시", "DB 버퍼 캐시", "Redo 로그 버퍼"], 1, "파싱된 SQL과 실행계획은 Shared Pool 안의 라이브러리 캐시에 보관됩니다."],
+[4, "Oracle에서 한 행의 한 컬럼만 조회할 때 읽는 최소 단위는?", null, ["컬럼", "행", "블록", "테이블스페이스"], 2, "I/O의 최소 단위는 블록이라 한 컬럼만 필요해도 블록 전체를 읽습니다."],
+[4, "Multiblock I/O 방식으로 읽는 것은?", null, ["Index Range Scan", "Index Unique Scan", "ROWID에 의한 테이블 액세스", "Table Full Scan"], 3, "Table Full Scan과 Index Fast Full Scan이 Multiblock I/O로 읽습니다."],
+[4, "논리적 I/O 1,000블록 중 물리적 I/O가 50블록일 때 버퍼 캐시 히트율은?", null, ["5%", "50%", "95%", "99.5%"], 2, "(1 - 50 ÷ 1,000) × 100 = 95%입니다."],
+[4, "다음 두 SQL에 대한 설명으로 옳은 것은? (커서 공유 설정은 기본값)", "SELECT * FROM CUST WHERE CUST_ID = 'C1';\nselect * from cust where cust_id = 'C1';", ["결과가 같으므로 같은 커서를 공유한다", "텍스트가 달라 각각 하드 파싱된다", "두 번째 SQL은 오류가 난다", "대소문자만 다르면 자동으로 공유된다"], 1, "라이브러리 캐시는 SQL 텍스트로 찾으므로 대소문자가 다르면 별개의 SQL입니다."],
+[4, "바인드 변수의 효과로 가장 적절한 것은?", null, ["하드 파싱을 줄여 실행계획을 재사용한다", "컬럼 히스토그램을 항상 정확히 활용한다", "테이블 블록 수를 줄인다", "Lock이 발생하지 않는다"], 0, "값만 다른 SQL이 하나의 커서를 공유하므로 하드 파싱 부하가 줄어듭니다."],
+[4, "TKPROF 결과에서 논리적 I/O를 나타내는 것은?", null, ["disk", "elapsed", "query + current", "rows"], 2, "query는 Consistent 모드, current는 Current 모드로 읽은 블록 수이고 둘을 더한 것이 논리적 I/O입니다."],
+[4, "CPU 시간 2초, 대기 시간 8초인 SQL에서 먼저 볼 것은?", null, ["SELECT 절의 컬럼 순서", "어떤 대기 이벤트에서 기다렸는지", "테이블 이름의 길이", "SQL의 주석"], 1, "응답 시간의 대부분이 대기이므로 대기 이벤트부터 확인합니다."],
+[4, "Oracle B*Tree 인덱스에 대한 설명으로 옳지 않은 것은?", null, ["리프 블록은 키 값과 ROWID를 가진다", "리프 블록은 양방향으로 연결되어 있다", "구성 컬럼이 모두 NULL인 행도 저장된다", "인덱스 키 순으로 정렬되어 있다"], 2, "구성 컬럼이 모두 NULL이면 저장되지 않습니다. 그래서 단일 컬럼 인덱스로는 IS NULL 조건을 찾지 못합니다."],
+[4, "Index Skip Scan이 가장 효과적인 경우는?", "인덱스: (성별, 고객번호)", ["고객번호 조건만 있을 때", "성별 조건만 있을 때", "조건이 전혀 없을 때", "인덱스에 없는 컬럼 조건만 있을 때"], 0, "선두 컬럼(성별)은 값이 몇 종류뿐이고 후행 컬럼(고객번호)은 다양하므로 Skip Scan에 알맞습니다."],
+[4, "Index Fast Full Scan의 특징으로 옳은 것은?", null, ["결과가 인덱스 키 순으로 정렬된다", "항상 Single Block I/O로 읽는다", "인덱스에 없는 컬럼도 읽을 수 있다", "Multiblock I/O로 읽고 정렬 순서를 보장하지 않는다"], 3, "①과 ②는 Index Full Scan의 특징입니다."],
+[4, "클러스터링 팩터가 좋다는 뜻은?", null, ["인덱스 깊이가 깊다", "인덱스 순서와 테이블 저장 순서가 비슷하다", "테이블에 NULL이 많다", "인덱스 컬럼 수가 많다"], 1, "그래서 인덱스로 연속해서 찾은 행들이 같은 블록에 모여 있을 가능성이 높습니다."],
+[4, "테이블의 대부분을 읽어야 하는 집계 쿼리에서 대체로 유리한 방식은?", null, ["Index Range Scan 후 테이블 액세스", "Index Skip Scan 후 테이블 액세스", "Table Full Scan", "Index Unique Scan"], 2, "읽을 양이 많으면 랜덤 액세스가 반복되는 인덱스보다 Multiblock으로 읽는 Full Scan이 유리합니다."],
+[4, "인덱스가 (A, B)일 때 스캔 범위를 줄이는 데 B가 가장 잘 쓰이는 조건은?", null, ["A > 10 AND B = 5", "A LIKE '1%' AND B = 5", "A BETWEEN 1 AND 100 AND B = 5", "A = 10 AND B = 5"], 3, "선행 컬럼 A가 = 조건이어야 B = 5인 행이 한곳에 모여 있어 스캔 범위가 줄어듭니다."],
+[4, "다음 SQL에 가장 알맞은 인덱스는?", "SELECT * FROM TRX\n WHERE CUST_ID = :1\n   AND TRX_DT BETWEEN :2 AND :3;", ["(CUST_ID, TRX_DT)", "(TRX_DT, CUST_ID)", "(TRX_DT)", "(AMT, CUST_ID)"], 0, "= 조건인 CUST_ID를 앞에, 범위 조건인 TRX_DT를 뒤에 두면 필요한 범위만 스캔합니다."],
+[4, "다음 SQL이 테이블을 읽지 않고 처리될 수 있는 인덱스는?", "SELECT CUST_ID, SUM(AMT) FROM TRX\n WHERE CUST_ID = :1 GROUP BY CUST_ID;", ["(CUST_ID)", "(AMT)", "(CUST_ID, AMT)", "(CUST_ID, TRX_DT)"], 2, "쿼리에 필요한 CUST_ID와 AMT가 모두 인덱스에 있어야 테이블을 읽지 않습니다."],
+[4, "소트를 생략할 수 있는 인덱스는?", "SELECT * FROM TRX\n WHERE CUST_ID = :1\n ORDER BY TRX_DT;", ["(TRX_DT)만으로 충분하다", "(CUST_ID, TRX_DT)", "(CUST_ID, AMT, TRX_DT)", "(AMT, TRX_DT)"], 1, "CUST_ID가 = 조건이므로 같은 CUST_ID 안에서 TRX_DT 순으로 이미 정렬되어 있습니다. ③은 중간의 AMT 때문에 TRX_DT 순이 아닙니다."],
+[4, "비트맵 인덱스가 적합하지 않은 경우는?", null, ["성별처럼 값의 종류가 적은 컬럼", "변경이 거의 없는 DW 테이블", "여러 조건을 조합하는 대량 집계", "동시에 변경이 많이 일어나는 OLTP 테이블"], 3, "비트맵 인덱스는 Lock 범위가 넓어서 동시 변경이 많은 OLTP에 맞지 않습니다."],
+[4, "스칼라 서브쿼리 캐싱 효과가 가장 큰 경우는?", null, ["100만 행에서 등급코드 5종류의 이름을 조회", "100만 행에서 모두 다른 고객번호로 이름을 조회", "10행에서 모두 다른 번호로 조회", "입력값이 매번 난수인 경우"], 0, "입력값이 5종류뿐이라 대부분 캐시에서 결과를 찾습니다."],
+[4, "거래가 한 번이라도 있는 고객을 고객당 한 행으로 구할 때 가장 알맞은 것은?", "CUST 1 : TRX M", ["CUST와 TRX를 INNER JOIN만 한다", "WHERE EXISTS (해당 고객의 거래)", "WHERE NOT EXISTS (해당 고객의 거래)", "CUST와 TRX를 CROSS JOIN한다"], 1, "EXISTS는 거래를 한 건만 찾으면 멈추고 고객 행도 늘어나지 않습니다."],
+[4, "컬럼 값의 분포가 한쪽으로 치우쳐 있을 때 옵티마이저에게 도움이 되는 통계는?", null, ["테이블 블록 수", "인덱스 높이", "히스토그램", "테이블 이름"], 2, "히스토그램은 값별 분포를 담고 있어 치우친 컬럼의 예상 건수를 더 정확하게 만듭니다."],
+[4, "100,000행 테이블에서 NDV가 50인 컬럼을 = 로 조회할 때 예상 카디널리티는? (히스토그램과 NULL 없음)", null, ["50", "500", "2,000", "5,000"], 2, "선택도는 1 ÷ 50, 카디널리티는 100,000 ÷ 50 = 2,000입니다."],
+[4, "IN 서브쿼리를 조인 형태로 풀어서 최적화하는 변환은?", null, ["뷰 Merging", "조건절 Pushing", "파티션 Pruning", "서브쿼리 Unnesting"], 3, "중첩된 서브쿼리를 풀어내면 조인 순서와 방식을 더 다양하게 고를 수 있습니다."],
+[4, "거래일자로 월별 Range 파티션한 테이블에서 Pruning이 가장 잘 되는 조건은?", null, ["TO_CHAR(TRX_DT, 'YYYYMM') = '202601'", "TRX_DT >= DATE '2026-01-01' AND TRX_DT < DATE '2026-02-01'", "CUST_ID = 'C001'", "AMT > 10000"], 1, "파티션 키를 가공하지 않고 범위로 비교해야 해당 월의 파티션만 읽습니다."],
+[4, "파티션을 자주 추가하고 삭제하는 테이블에서 관리가 쉬운 인덱스는?", null, ["로컬 파티션 인덱스", "글로벌 비파티션 인덱스", "글로벌 파티션 인덱스", "비트맵 조인 인덱스"], 0, "로컬 인덱스는 테이블 파티션과 함께 추가되고 삭제되어 나머지 인덱스에 영향을 주지 않습니다."],
+[4, "APPEND 힌트를 쓴 INSERT ... SELECT에 대한 설명으로 옳은 것은?", null, ["버퍼 캐시에서 빈 블록을 찾아 넣는다", "다른 세션이 동시에 같은 테이블을 자유롭게 변경할 수 있다", "버퍼 캐시를 거치지 않고 기존 데이터 뒤쪽에 저장한다", "일반 INSERT보다 항상 Redo를 많이 만든다"], 2, "Direct Path INSERT는 HWM(사용한 공간의 끝) 뒤에 바로 저장합니다."],
+[4, "최근 거래 10건을 올바르게 구하는 SQL은?", null, ["SELECT * FROM TRX WHERE ROWNUM <= 10 ORDER BY TRX_DT DESC", "SELECT * FROM TRX ORDER BY TRX_DT DESC WHERE ROWNUM <= 10", "SELECT * FROM (SELECT * FROM TRX WHERE ROWNUM <= 10) ORDER BY TRX_DT DESC", "SELECT * FROM (SELECT * FROM TRX ORDER BY TRX_DT DESC) WHERE ROWNUM <= 10"], 3, "정렬을 먼저 끝낸 뒤 바깥에서 10건을 잘라야 합니다. ①과 ③은 아무 10건을 뽑은 뒤 정렬합니다."],
+[4, "다음 중 두 세션이 동시에 걸 수 있는 Lock 조합은? (같은 자원)", null, ["공유 Lock + 공유 Lock", "공유 Lock + 배타 Lock", "배타 Lock + 배타 Lock", "모두 불가능하다"], 0, "공유 Lock끼리만 호환됩니다."],
+[4, "같은 조건으로 두 번 조회했더니 두 번째에 없던 행이 나타나는 현상은?", null, ["Dirty Read", "Phantom Read", "Lost Update", "Deadlock"], 1, "Phantom Read이며 표준에서는 Serializable 수준에서 막습니다."],
+[4, "조회할 때 Lock을 걸지 않고, 수정할 때 변경일시가 그대로인지 확인하는 방식은?", null, ["비관적 동시성 제어", "직렬화 수준 제어", "낙관적 동시성 제어", "테이블 Lock"], 2, "충돌이 드물다고 보고 저장하는 순간에만 확인하는 낙관적 방식입니다."]
+];
+// 카드별 한 줄 도움말 (CARDS와 같은 순서)
+const NOTES=[
+"현실의 복잡한 업무를 일정한 표기로 옮기는 일. '복잡화', '상세화'가 보기에 나오면 오답.",
+"개념 → 논리 → 물리로 갈수록 구체적. 정규화는 논리 단계에서 한다.",
+"데이터는 '무엇을', 프로세스는 '어떻게', 상관은 '둘이 서로 어떤 영향을 주는지'.",
+"특징(추상화·단순화·명확화)과 섞어서 묻는다. 이 셋은 피해야 할 문제점.",
+"외부는 사용자별로 보이는 모습, 개념은 전체 통합 구조, 내부는 실제 저장 방식.",
+"'인스턴스 1개'는 함정. 회사가 하나뿐이면 '회사'는 엔터티가 되기 어렵다.",
+"조직·보험상품은 만질 수 없으니 개념, 주문·청구는 일이 일어나야 생기니 사건.",
+"유무형 기준(유형·개념·사건)과 섞어 묻는다. 기준이 무엇인지부터 확인.",
+"'고객들', 'CUST'보다 '고객'. 같은 이름의 엔터티가 둘이면 안 된다.",
+"엔터티는 인스턴스의 집합, 인스턴스는 속성의 집합, 속성은 속성값 하나.",
+"원래 있던 값이면 기본, 관리하려고 만들었으면 설계, 계산했으면 파생.",
+"복합 속성은 나누면 각각 의미가 있고, 다중값 속성은 별도 엔터티로 분리한다.",
+"예: 성별은 'M', 'F'만, 나이는 0 이상의 정수만.",
+"차수는 '몇 개가 연결되나', 선택성은 '없어도 되나'. 도메인은 속성 쪽 용어.",
+"ERD에서는 둘을 구분하지 않고 같은 선으로 그린다. UML은 연관(실선)과 의존(점선)으로 구분.",
+"모든 행을 구별(유일), 꼭 필요한 속성만(최소), 값이 안 바뀜(불변), 반드시 값이 있음(존재).",
+"사번은 업무에 원래 있던 본질식별자, 자동 일련번호는 만들어 낸 인조식별자.",
+"예: 사원의 주식별자가 사번이면 주민등록번호는 보조식별자.",
+"실선은 강한 관계, 점선은 약한 관계. 부모 PK가 어디로 가는지로 구분.",
+"식별 관계만 이어지면 자식으로 갈수록 PK 컬럼이 늘어나 조인 조건이 길어진다.",
+"전화번호 칸에 번호가 두 개 들어 있거나 전화1, 전화2로 늘어나면 위반.",
+"(학번, 과목코드)가 PK인데 과목명은 과목코드만으로 정해진다면 위반.",
+"사번 → 부서코드 → 부서명이면 부서를 따로 분리.",
+"3정규형을 더 엄격하게 만든 것. '모든 결정자가 후보키' 한 문장으로 판단.",
+"성능을 위해 중복을 허용하는 마지막 수단. 무결성이 깨질 위험을 감수한다.",
+"병합은 조인을 줄이고, 분할은 읽는 양을 줄이고, 중복은 계산을 미리 해 둔다.",
+"행으로 자르면 수평, 컬럼으로 자르면 수직.",
+"트랜잭션이 주로 개별, 슈퍼+서브, 전체 중 무엇을 다루는지에 맞춰 고른다.",
+"계좌 이체에서 출금만 되고 입금이 안 되는 일을 막는 것이 원자성.",
+"10, NULL, 20의 AVG는 30 ÷ 2 = 15. 3으로 나누지 않는다.",
+"PK가 단순해지는 것은 장점. 같은 주문이 두 번 들어가도 번호가 달라 통과되는 것이 단점.",
+"IE는 까마귀발로 N쪽을 표시. Barker는 Oracle 계열에서 많이 쓴다.",
+"둘 다와 관계를 갖는 것은 안 된다. ERD에서는 관계선을 호(arc)로 묶어 표시.",
+"WHERE에서는 SELECT 별칭을 못 쓰고, ORDER BY에서는 쓸 수 있는 이유.",
+"TRUNCATE는 데이터를 지우지만 DDL. 자주 나오는 함정.",
+"IN은 다르다. 목록에 NULL이 있어도 일치하는 값이 있으면 그 행은 나온다.",
+"NVL(a,b)는 a가 NULL이면 b. NVL2는 순서가 반대로 느껴지니 주의.",
+"동점 다음 순위를 건너뛰면 RANK, 빽빽하게(dense) 이어지면 DENSE_RANK.",
+"컬럼이 n개면 ROLLUP은 n+1가지, CUBE는 2ⁿ가지 묶음.",
+"상위 3건은 인라인 뷰에서 먼저 정렬한 뒤, 바깥에서 ROWNUM <= 3.",
+"구조가 남는지, 되돌릴 수 있는지 두 가지로 구분. 롤백 불가는 Oracle 기준.",
+"예외: WHERE T.컬럼 IS NULL은 짝이 없는 행을 찾으려고 일부러 쓴다.",
+"PRIOR가 붙은 쪽이 '이전 행'. 이전 행의 사번이 지금 행의 관리자면 아래로 내려간다.",
+"중복이 없다고 확신하면 UNION ALL. ORDER BY는 맨 끝에 한 번만.",
+"위치를 바꾸려면 NULLS FIRST 또는 NULLS LAST를 붙인다.",
+"NATURAL JOIN은 이름이 같은 모든 컬럼으로 조인. ON 절에서는 반대로 별칭으로 구분해야 한다.",
+"ORDER BY 값이 같은 행끼리는 같은 누적값이 나온다. OVER ()로 비우면 전체 합계.",
+"전월 대비는 AMT - LAG(AMT) OVER (ORDER BY 월). 이전 행이 없으면 NULL.",
+"Oracle의 UNIQUE 단일 컬럼에는 NULL이 여러 건 들어갈 수 있다.",
+"Oracle은 INSERT 뒤 CREATE TABLE을 실행하면 앞의 INSERT까지 커밋된다.",
+"전화번호부가 성, 이름 순으로 정렬된 것과 같다. 이름만 알면 처음부터 뒤져야 한다.",
+"컬럼은 그대로 두고 비교하는 값 쪽을 바꾸는 것이 해결책.",
+"선행 건수가 많아지면 후행 탐색도 그만큼 반복되어 느려진다.",
+"= 조건에만 쓸 수 있다. 작은 쪽이 메모리에 들어가야 빠르다.",
+"해시 조인을 못 쓰는 범위 조건 대량 조인에서 후보가 된다.",
+"조인에서는 위에 나온 자식이 먼저 읽는 선행 테이블.",
+"NL 조인 안쪽은 E-Rows에 Starts(반복 횟수)를 곱해서 A-Rows와 비교한다.",
+"FROM TRX T라면 INDEX(T 인덱스명). 적용됐는지는 실행계획으로 확인.",
+"실행 시간은 캐시 상태에 따라 흔들리지만 Buffers는 비교적 일정하다.",
+"EXPLAIN PLAN은 예상 계획, DISPLAY_CURSOR는 실제로 실행된 계획.",
+"정렬과 해시 조인은 PGA에서 한다. 모자라면 Temp 테이블스페이스까지 쓴다.",
+"컬럼 하나만 조회해도 그 행이 든 블록 전체를 읽는다.",
+"대기 이벤트는 Single이 db file sequential read, Multiblock이 db file scattered read. 이름이 반대로 느껴지니 주의.",
+"히트율이 높아도 논리적 I/O가 많으면 느리다. SQL 튜닝은 논리적 I/O를 줄이는 일.",
+"SQL 문장이 글자 하나만 달라도 (공백, 대소문자 포함) 다른 SQL로 본다.",
+"값이 몇 종류뿐이고 분포가 치우쳤거나, 가끔 도는 대용량 배치라면 리터럴이 나을 수 있다.",
+"elapsed가 cpu보다 훨씬 크면 I/O나 Lock 대기를 의심한다.",
+"대기 이벤트를 보면 어디에서 기다렸는지 알 수 있다. AWR 보고서도 이 방식으로 읽는다.",
+"Oracle은 구성 컬럼이 모두 NULL인 행을 인덱스에 저장하지 않는다.",
+"Skip Scan은 선두 컬럼의 값 종류가 적고 후행 컬럼의 값 종류가 많을 때 효과적.",
+"Index Full Scan은 정렬 순서가 보장되고 Single Block I/O. 둘을 비교해서 묻는다.",
+"클러스터링 팩터가 좋으면 같은 블록을 다시 찾아갈 일이 줄어 테이블 랜덤 액세스가 싸진다.",
+"고정된 비율은 없다. 클러스터링 팩터가 나쁠수록 손익분기점이 낮아진다.",
+"선행 컬럼이 범위 조건이면 그 뒤 컬럼은 대체로 스캔 범위를 거의 줄이지 못한다.",
+"인덱스가 많아지면 INSERT, DELETE가 느려진다. 적은 수로 여러 쿼리를 해결하는 것이 목표.",
+"실행계획에 TABLE ACCESS BY INDEX ROWID가 없으면 인덱스만 읽은 것.",
+"앞부분만 보여 주는 화면 (부분 범위 처리)에서 효과가 크다.",
+"한 행만 바꿔도 비트맵 범위 전체에 Lock이 걸려 동시 변경에 약하다.",
+"입력값 종류가 많으면 캐시 효과가 없어 조인으로 바꾸는 편이 낫다.",
+"일반 조인으로 바꾸면 1:M일 때 행이 늘어나지만, 세미 조인은 메인 쿼리의 행 수가 늘지 않는다.",
+"통계는 DBMS_STATS로 수집한다. 규칙만으로 고르던 RBO는 더 이상 지원하지 않는다.",
+"조건이 여러 개면 서로 독립이라고 보고 선택도를 곱한다. 컬럼끼리 관련이 있으면 예상이 크게 빗나간다.",
+"막는 힌트는 NO_UNNEST, NO_MERGE. 조인 조건을 뷰 안으로 넣는 힌트는 PUSH_PRED.",
+"파티션 키 컬럼을 가공하면 Pruning이 안 될 수 있다. 인덱스와 마찬가지로 컬럼은 그대로 두기.",
+"로컬 유니크 인덱스를 만들려면 파티션 키가 인덱스 컬럼에 들어 있어야 한다.",
+"Direct Path INSERT는 테이블에 Exclusive Lock이 걸려, 커밋할 때까지 다른 세션이 변경할 수 없다.",
+"ROWNUM 조건이 인라인 뷰 바로 바깥에 있어야 멈출 수 있다. BETWEEN으로 한 번에 자르면 끝까지 읽는다.",
+"Oracle에서 일반 SELECT는 행 Lock을 걸지 않아 변경 작업과 서로 막지 않는다.",
+"Dirty는 커밋 전 값을 읽음, Non-Repeatable은 다시 읽으니 값이 바뀜, Phantom은 다시 읽으니 없던 행이 생김.",
+"오래 도는 쿼리에 필요한 Undo가 덮어써지면 ORA-01555 (Snapshot too old)가 난다."
+];
+// 문제별 해당 카드 번호 (Q와 같은 순서)
+const QC=[5, 7, 7, 6, 10, 15, 18, 21, 22, 20, 24, 4, 1, 13, 27, 3, 29, 30, 28, 17, 33, 34, 35, 37, 38, 29, 36, 41, 39, 43, 42, 46, 44, 34, 41, 50, 51, 51, 53, 55, 56, 57, 52, 58, 33, 0, 2, 8, 9, 11, 12, 14, 16, 19, 23, 25, 26, 31, 32, 40, 45, 47, 48, 49, 54, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89];
+const SUBJ={1:"1과목 모델링",2:"2과목 SQL",3:"튜닝 기초",4:"3과목 튜닝"};
+const EXAMS={
+ sqld:{name:"SQLD",desc:"SQL 개발자",rule:"객관식 50문항, 90분. 60점 이상이면 합격, 과목별 40% 미만은 과락",areas:{1:["1과목 데이터 모델링","10문항, 20점"],2:["2과목 SQL 기본과 활용","40문항, 80점"],3:["튜닝 기초","시험 범위 밖, 실무 대비"]},def:[1,2]},
+ sqlp:{name:"SQLP",desc:"SQL 전문가",rule:"객관식 70문항과 서술형 실기 2문항, 180분. 75점 이상이면 합격, 과목별 40% 미만은 과락. 응시 자격 요건이 있어요",areas:{1:["1과목 데이터 모델링","10문항, 10점"],2:["2과목 SQL 기본과 활용","20문항, 20점"],3:["3과목 고급 활용과 튜닝","40문항, 40점"]},def:[1,2,3]}
+};
+const KEY="sqld-daily-v1";
+let S={cards:{},wrong:[],qlog:{},days:{}};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const pad=n=>String(n).padStart(2,"0");
+const dstr=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=dstr(new Date());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
+const dayNo=Math.floor((new Date(today+"T00:00")-new Date("2026-12-17T00:00"))/864e5);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const IV=[1,3,7,14,30];
+const PER_DAY=10,MAX_REVIEW=5;
+const inA=(s,a)=>s===a||(a===3&&s===4&&S.exam==="sqlp");
+const inScope=s=>(S.areas||[]).some(a=>inA(s,a));
+// 새 카드 순서. SQLP는 3과목 비중이 커서 과목을 섞어 낸다
+function freshCards(){
+  const f=CARDS.map((c,i)=>i).filter(i=>!S.cards[i]&&inScope(CARDS[i][0]));
+  if(S.exam!=="sqlp")return f;
+  const by={1:[],2:[],3:[]},out=[];f.forEach(i=>by[Math.min(CARDS[i][0],3)].push(i));
+  while(out.length<f.length)for(const a of[3,1,3,2,3])if(by[a].length)out.push(by[a].shift());
+  return out;
+}
+// 하루 학습: 복습할 카드 최대 5장 + 새 카드로 10장. set=오늘 카드, read=읽은 카드, ck=확인 문제 결과
+function day(){
+  const t=S.days[today]=S.days[today]||{};
+  if(!t.set){t.set=[];t.read=[];t.ck={};fill(t)}
+  return t;
+}
+function fill(t){
+  const has=i=>t.set.includes(i),room=PER_DAY-t.set.length;if(room<=0)return;
+  const due=CARDS.map((c,i)=>i).filter(i=>inScope(CARDS[i][0])&&!has(i)&&S.cards[i]&&S.cards[i].due<=today).sort((a,b)=>S.cards[a].due<S.cards[b].due?-1:1);
+  const fresh=freshCards().filter(i=>!has(i)),rev=due.slice(0,Math.min(room,Math.max(MAX_REVIEW,room-fresh.length)));
+  t.set=[...t.set,...rev,...fresh.slice(0,room-rev.length)];save();
+}
+// 시험이나 영역을 바꾸면 오늘 읽은 카드 중 범위 안의 것만 남기고 다시 채운다
+function setScope(exam,areas){
+  S.exam=exam;S.areas=areas;const t=S.days[today];
+  if(t?.set){t.set=t.set.filter(i=>t.read.includes(i)&&inScope(CARDS[i][0]));t.read=t.set.slice();t.ck=Object.fromEntries(Object.entries(t.ck).filter(([i])=>t.set.includes(+i)));fill(t)}
+  save();cardMode="due";filt="due";
+}
+function grade(i,ok){
+  const c=S.cards[i]||{box:-1};
+  c.box=ok?Math.min(c.box+1,IV.length-1):0;
+  c.due=addDays(ok?IV[c.box]:1);
+  c.n=(c.n||0)+1;c.seen=today;S.cards[i]=c;save();
+}
+const qFor=i=>{const p=Q.map((q,k)=>k).filter(k=>QC[k]===i);return p[(S.cards[i]?.n||0)%p.length]};
+const toCheck=()=>{const t=day();return t.read.filter(i=>!(i in t.ck))};
+const app=document.getElementById("app");
+let view="today",cardQueue=[],cardIdx=0,filt="due",cardMode="due";
+const areaName=a=>a===3&&S.exam==="sqld"?"튜닝":a+"과목";
+function stats(){
+  const ready=!!S.exam&&view!=="setup";document.querySelector("nav").hidden=document.querySelector(".stats").hidden=!ready;
+  document.querySelector("h1").textContent=(S.exam?EXAMS[S.exam].name:"SQL")+" 데일리";
+  const sc=document.getElementById("scope");sc.hidden=!ready;if(!S.exam)return;
+  sc.textContent=EXAMS[S.exam].name+" "+S.areas.map(areaName).join(", ")+" · 시험과 영역 바꾸기";
+  const t=day();document.getElementById("sDue").textContent=t.set.filter(i=>!t.read.includes(i)).length;
+  document.getElementById("sLearn").textContent=CARDS.filter((c,i)=>inScope(c[0])&&S.cards[i]?.box>=2).length+"/"+CARDS.filter(c=>inScope(c[0])).length;
+  document.getElementById("sWrong").textContent=S.wrong.length;
+}
+function tag(s){return `<span class="tag ${s===2?"t2":s>2?"t3":""}">${SUBJ[s===3&&S.exam==="sqlp"?4:s]}</span>`}
+function cardHTML(i){const [s,f,b]=CARDS[i];return `<div class="flash">${tag(s)}<div class="front">${esc(f).replace(/\n/g,"<br>")}</div><ul class="back">${b.split("\n").map(l=>{const m=l.match(/^([^:]{1,26}): (.+)$/);return `<li>${m?`<b>${esc(m[1])}</b> ${esc(m[2])}`:esc(l)}</li>`}).join("")}</ul><p class="note">${esc(NOTES[i])}</p></div>`}
+function qHTML(i,ctx){
+  const [s,q,code,opts,a,e]=Q[i];
+  return `<div class="q" data-q="${i}" data-ctx="${ctx}">${tag(s)}<p>${esc(q)}</p>${code?`<pre>${esc(code)}</pre>`:""}${opts.map((o,k)=>`<button class="opt" data-k="${k}">${"①②③④"[k]} ${esc(o)}</button>`).join("")}<div class="ans"></div></div>`;
+}
+function answer(el,k){
+  const i=+el.dataset.q,[, , ,opts,a,e]=Q[i];
+  if(el.dataset.done)return;el.dataset.done=1;
+  el.querySelectorAll(".opt").forEach((b,j)=>{if(j===a)b.classList.add("right");if(j===k&&k!==a)b.classList.add("wrong")});
+  const ok=k===a;
+  el.querySelector(".ans").innerHTML=`<div class="exp"><b>${ok?"정답":"오답, 정답은 "+"①②③④"[a]}</b> ${esc(e)}</div><details${ok?"":" open"}><summary>요약 카드 다시 보기</summary>${cardHTML(QC[i])}</details>`;
+  S.qlog[i]={ok,d:today};
+  if(!ok&&!S.wrong.includes(i))S.wrong.push(i);
+  if(ok&&el.dataset.ctx==="wrong")S.wrong=S.wrong.filter(x=>x!==i);
+  if(el.dataset.ctx==="today"){day().ck[QC[i]]=ok;grade(QC[i],ok)}
+  save();stats();
+  if(el.dataset.ctx==="today")el.querySelector(".ans").insertAdjacentHTML("beforeend",`<div class="row"><button class="btn pri" data-next>다음으로</button></div>`);
+}
+let pick=null;
+function renderSetup(){
+  pick=pick||{exam:S.exam||"sqld",areas:(S.areas||EXAMS[S.exam||"sqld"].def).slice()};
+  const E=EXAMS[pick.exam];
+  app.innerHTML=`<div class="top setup"><h2>어떤 시험을 준비하나요?</h2>
+  <div class="exams">${Object.entries(EXAMS).map(([k,x])=>`<button data-ex="${k}" aria-pressed="${k===pick.exam}"><b>${x.name}</b><span>${x.desc}</span></button>`).join("")}</div>
+  <p class="muted">${E.rule}</p>
+  <h2>공부할 영역</h2>
+  ${Object.entries(E.areas).map(([a,[n,d]])=>`<label for="a${a}"><input type="checkbox" id="a${a}" data-a="${a}"${pick.areas.includes(+a)?" checked":""}><span>${n}<small class="muted">${d}</small></span></label>`).join("")}
+  <div class="row"><button class="btn pri" id="start"${pick.areas.length?"":" disabled"}>${S.exam?"이대로 바꾸기":"시작하기"}</button></div>
+  <p class="muted">기록은 이 기기의 브라우저에만 저장돼요. 시험을 바꿔도 이미 외운 카드는 그대로예요.</p></div>`;
+}
+function renderToday(){
+  const t=day(),n=t.set.length,r=t.read.length,ck=Object.keys(t.ck).length,good=Object.values(t.ck).filter(Boolean).length;
+  const deck=(h,p,v,b)=>`<button class="deck" data-go="${v}"><b>${h}</b><span class="muted">${p}</span><span class="go">${b}</span></button>`;
+  const st=(ok,h,p)=>`<li class="${ok?"ok":""}"><div>${h}</div><small class="muted">${p}</small></li>`;
+  app.innerHTML=(!n?`<div class="deck"><b>오늘은 쉬는 날</b><span class="muted">복습할 카드가 없어요. 문제 탭에서 전체 문제를 풀 수 있어요.</span></div>`
+   :r<n?deck(`오늘 요약 ${n}장`,"먼저 읽고, 읽은 내용을 문제로 확인해요","cards",r?"이어서 읽기":"읽기 시작")
+   :ck<n?deck(`확인 문제 ${n-ck}개`,"방금 읽은 카드에서 나와요","quiz",ck?"이어서 풀기":"문제 풀기")
+   :`<div class="deck"><b>오늘 학습 끝!</b><span class="muted">확인 문제 ${n}개 중 ${good}개를 맞혔어요. 틀린 내용은 내일 다시 나와요.</span></div>`)
+  +`<ol class="steps">${st(r>=n,"요약 읽기",`${r}/${n}장`)}${st(ck>=n,"확인 문제",`${ck}/${n}개`)}${st(!S.wrong.length,"오답 다시 풀기",S.wrong.length?S.wrong.length+"개 남음":"오답 없음")}</ol>`
+  +(n?`<h2>오늘 배울 내용</h2><ul class="topics">${t.set.map(i=>`<li><span>${esc(CARDS[i][1].split("\n")[0])}</span><small class="muted">${i in t.ck?(t.ck[i]?"맞힘":"틀림"):t.read.includes(i)?"읽음":""}</small></li>`).join("")}</ul>`:"");
+}
+function openCards(m){
+  cardMode=m;
+  if(m==="due"){const t=day();cardQueue=t.set;cardIdx=t.read.length<t.set.length?t.set.findIndex(i=>!t.read.includes(i)):0}
+  else{cardQueue=CARDS.map((c,i)=>i).filter(i=>inA(CARDS[i][0],+m));cardIdx=0}
+}
+function renderCards(){
+  const n=cardQueue.length;
+  const head=`<div class="top"><h2>요약 카드</h2><div class="filters">${[["due","오늘"],...S.areas.map(a=>[String(a),areaName(a)])].map(([k,l])=>`<button data-cm="${k}" aria-pressed="${cardMode===k}">${l}</button>`).join("")}</div></div>`;
+  if(cardIdx>=n){
+    app.innerHTML=head+`<div class="done"><div class="num">다 읽었어요</div><p>${cardMode==="due"&&!toCheck().length?"오늘 확인 문제도 끝났어요.":"이제 문제로 확인해 보세요."}</p><div class="row"><button class="btn" data-mv="${-n}">처음부터 다시</button><button class="btn pri" data-quiz="${cardMode}">문제 풀기</button></div></div>`;return;
+  }
+  app.innerHTML=head+`<div class="prog"><div class="bar"><i style="width:${Math.round((cardIdx+1)/n*100)}%"></i></div><span class="muted">${cardIdx+1} / ${n}</span></div>${cardHTML(cardQueue[cardIdx])}
+  <div class="row"><button class="btn" data-mv="-1"${cardIdx?"":" disabled"}>이전</button><button class="btn pri" data-mv="1">${cardIdx+1<n?"다음 카드":"다 읽었어요"}</button></div>`;
+}
+function renderQuiz(){
+  const head=p=>`<div class="top"><h2>문제 풀기</h2><div class="filters">${[["due","오늘 확인"],[0,"전체"],...S.areas.map(a=>[a,areaName(a)])].map(([k,l])=>`<button data-f="${k}" aria-pressed="${filt===k}">${l}</button>`).join("")}</div><p class="muted" style="margin:10px 0 0">${p}</p></div>`;
+  if(filt==="due"){
+    const t=day(),left=toCheck(),ck=Object.keys(t.ck).length,un=t.set.length-t.read.length;
+    app.innerHTML=head(`읽은 카드 ${t.read.length}장 중 ${ck}개 확인`)+(left.length?qHTML(qFor(left[0]),"today")
+     :un?`<div class="done"><div class="num">카드 먼저</div><p>아직 안 읽은 요약 카드가 ${un}장 있어요.</p><div class="row"><button class="btn pri" data-go="cards">요약 카드 읽기</button></div></div>`
+     :`<div class="done"><div class="num">${Object.values(t.ck).filter(Boolean).length} / ${ck}</div><p>오늘 확인 문제를 모두 풀었어요.</p>${S.wrong.length?`<div class="row"><button class="btn pri" data-go="wrong">오답 다시 풀기</button></div>`:""}</div>`);
+    return;
+  }
+  const list=Q.map((q,i)=>i).filter(i=>filt?inA(Q[i][0],filt):inScope(Q[i][0]));
+  app.innerHTML=head(`${list.length}문제 중 ${list.filter(i=>S.qlog[i]?.ok).length}개 정답 기록`)+list.map(i=>qHTML(i,"quiz")).join("");
+}
+function renderWrong(){
+  app.innerHTML=`<div class="top"><h2>오답 노트</h2><p class="muted" style="margin:0">맞히면 오답 노트에서 빠집니다. 틀린 이유를 한 줄로 말해 보고 넘어가세요.</p></div>`+
+  (S.wrong.length?S.wrong.map(i=>qHTML(i,"wrong")).join(""):`<div class="done"><div class="num">0</div><p>오답이 없어요.</p></div>`);
+}
+function render(){
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===view));
+  ({setup:renderSetup,today:renderToday,cards:renderCards,quiz:renderQuiz,wrong:renderWrong})[view]();stats();
+}
+function go(v){if(!S.exam)v="setup";if(v==="setup")pick=null;view=v;if(v==="cards")openCards(cardMode);if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);render();scrollTo(0,0)}
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.v)});
+app.addEventListener("click",e=>{
+  const t=e.target;
+  const o=t.closest(".opt");if(o){answer(o.closest(".q"),+o.dataset.k);return}
+  if(t.closest("[data-next]")){render();scrollTo(0,0);return}
+  const gbtn=t.closest("[data-go]");if(gbtn){go(gbtn.dataset.go);return}
+  const ex=t.closest("[data-ex]");if(ex){pick={exam:ex.dataset.ex,areas:EXAMS[ex.dataset.ex].def.slice()};render();return}
+  if(t.id==="start"){setScope(pick.exam,pick.areas);go("today");return}
+  const mv=t.closest("[data-mv]");if(mv){
+    const d=+mv.dataset.mv,c=cardQueue[cardIdx];
+    if(d===1&&cardMode==="due"&&!day().read.includes(c)){day().read.push(c);save()}
+    cardIdx=Math.max(0,cardIdx+d);render();scrollTo(0,0);return}
+  const qz=t.closest("[data-quiz]");if(qz){filt=qz.dataset.quiz==="due"?"due":+qz.dataset.quiz;go("quiz");return}
+  const cm=t.closest("[data-cm]");if(cm){openCards(cm.dataset.cm);render();return}
+  const f=t.closest("[data-f]");if(f){filt=f.dataset.f==="due"?"due":+f.dataset.f;render()}
+});
+app.addEventListener("change",e=>{const a=+e.target.dataset.a;if(!a)return;pick.areas=e.target.checked?[...pick.areas,a].sort():pick.areas.filter(x=>x!==a);document.getElementById("start").disabled=!pick.areas.length});
+document.getElementById("scope").addEventListener("click",()=>go("setup"));
+const hv=()=>{const h=location.hash.slice(1);if(["today","cards","quiz","wrong","setup"].includes(h)&&h!==view)go(h)};
+addEventListener("hashchange",hv);
+const h0=location.hash.slice(1);go(["today","cards","quiz","wrong","setup"].includes(h0)?h0:"today");
+}
+</script>
+</body>
+</html>
