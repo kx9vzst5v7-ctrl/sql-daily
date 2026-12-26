@@ -21,6 +21,7 @@ body.focus{padding-bottom:32px}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 h1,h2,h3,p{margin:0}
+#app{overflow-x:clip}
 .wrap{max-width:640px;margin:0 auto;padding:0 20px}
 .muted{color:var(--mut);font-size:15px}
 header .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:24px;padding-bottom:24px}
@@ -36,7 +37,7 @@ h2{font-size:20px;line-height:1.35;font-weight:700;margin:36px 0 10px}
 .btn:disabled{opacity:.4;cursor:default}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 .row.nx{flex-wrap:nowrap}.row.nx .btn{flex:1 1 0}.row.nx .pri{flex-grow:2}
-.stamps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 6px;padding-bottom:26px;border-bottom:1px solid var(--line);margin-bottom:24px}
+.stamps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 6px;margin:24px 0}
 .stamps span{justify-self:center;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:var(--soft);color:var(--mut)}
 .stamps .mo{font-size:14px}
 .stamps .ok{background:var(--blue);color:#fff;font-weight:700;font-size:17px;box-shadow:inset 0 0 0 3px var(--blue),inset 0 0 0 4px #fff;rotate:var(--r)}
@@ -45,9 +46,11 @@ h2{font-size:20px;line-height:1.35;font-weight:700;margin:36px 0 10px}
 .deck .d{color:var(--blue);font-weight:600}
 .deck b{font-size:25px;line-height:1.3;font-weight:700}
 .deck .btn{margin-top:14px;flex:none}
-.steps{list-style:none;padding:0;margin:32px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.steps li{border-top:4px solid var(--line);padding-top:8px;line-height:1.4;font-weight:500}
-.steps li.ok{border-color:var(--blue)}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:12px}.meta button{flex:none;min-height:44px;padding:0;border:0;background:none;color:var(--deep);font-size:15px;font-weight:500}
+.todo{list-style:none;padding:0;margin:0}.todo li{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 0;border-bottom:1px solid var(--line);font-weight:500}.todo i{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:var(--tint);color:var(--deep);font-style:normal;font-size:15px;font-weight:700}.todo .ok i{background:var(--blue)}.todo span{flex:1}.todo small{flex:none;font-weight:400}.todo svg{width:14px;height:14px}
+.cta{position:fixed;inset:auto 0 calc(65px + env(safe-area-inset-bottom,0px));z-index:4;background:#fff;border-top:1px solid var(--line)}.cta .wrap{display:flex;gap:10px;padding-top:10px;padding-bottom:10px}.cta .btn{flex:1 1 0}.cta .pri{flex-grow:2}
+.done .num+p{margin-top:6px}
+body.has-cta{padding-bottom:176px}
 .topics{list-style:none;padding:0;margin:0}.topics li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:10px 0;border-bottom:1px solid var(--line)}.topics small{flex:none}.topics .now{font-weight:700;color:var(--blue)}
 .mk small{display:block}.mk .btn{flex:none;min-height:46px;font-size:16px}
 footer{margin-top:36px!important}
@@ -910,7 +913,8 @@ const dayKey=n=>S.exam==="sqlp"?n+100:n;
 const planOn=()=>!!prog()?.on;
 const cur=()=>{for(let n=1;n<=30;n++)if(!prog().done[n])return n;return 31};
 const doneToday=()=>Object.values(prog().done).includes(today);
-function finish(n){if(!prog().done[n]){prog().done[n]=today;save()}}
+let fresh=0;
+function finish(n){if(!prog().done[n]){prog().done[n]=today;fresh=n;save()}}
 // 하루 학습: 복습할 카드 최대 5장 + 새 카드로 10장. set=오늘 카드, read=읽은 카드, ck=확인 문제 결과
 function day(){
   const t=S.days[today]=S.days[today]||{};
@@ -933,7 +937,7 @@ function fill(t){
 // 시험이나 영역을 바꾸면 오늘 읽은 카드 중 범위 안의 것만 남기고 다시 채운다
 function setScope(exam,areas,on){
   S.exam=exam;S.areas=areas;
-  {const k=exam==="sqlp"?"planp":"plan";if(on||S[k])S[k]=Object.assign({done:{},rv:{}},S[k],{on});stamped=null}
+  {const k=exam==="sqlp"?"planp":"plan";if(on||S[k])S[k]=Object.assign({done:{},rv:{}},S[k],{on});fresh=0}
   const t=S.days[today];if(t)delete t.pd;
   if(t?.set){t.set=t.set.filter(i=>t.read.includes(i)&&inScope(CARDS[i][0]));t.read=t.set.slice();t.ck=Object.fromEntries(Object.entries(t.ck).filter(([i])=>t.set.includes(+i)));fill(t)}
   save();cardMode="due";run=null;
@@ -952,13 +956,13 @@ const toCheck=()=>{const t=day();return t.read.filter(i=>!(i in t.ck))};
 const app=document.getElementById("app");
 let view="today",cardQueue=[],cardIdx=0,cardMode="due",run=null,focus=false;
 const areaName=a=>a===3&&S.exam==="sqld"?"튜닝":a+"과목";
-const TITLE={cards:"요약 카드",quiz:"문제 풀기",wrong:"오답 노트",mock:"모의고사",plan:"30일 일정",book:"요약 정리본",lab:"쿼리 직접 짜기",essay:"SQLP 실기 연습",setup:"SQL 데일리"};
+const TITLE={cards:"요약 카드",quiz:"문제 풀기",wrong:"오답 노트",mock:"모의고사",plan:"30일 도장판",book:"요약 정리본",lab:"쿼리 직접 짜기",essay:"SQLP 실기 연습",setup:"SQL 데일리",done:"오늘 공부 끝"};
 function stats(){
-  document.body.classList.toggle("focus",focus);
+  document.body.classList.toggle("focus",focus);document.body.classList.toggle("has-cta",!!app.querySelector(".cta"));
   document.querySelector("header").hidden=focus;
   document.querySelector("nav").hidden=focus||!S.exam||view==="setup";
   document.getElementById("foot").hidden=!S.exam||view!=="today";
-  document.querySelector("h1").textContent=TITLE[view]||(planOn()?"30일 도장판":(S.exam?EXAMS[S.exam].name:"SQL")+" 데일리");
+  document.querySelector("h1").textContent=TITLE[view]||(planOn()?(day().pd>30?"30일 완성":"Day "+day().pd):(S.exam?EXAMS[S.exam].name:"SQL")+" 데일리");
   if(!S.exam)return;
   document.getElementById("scope").textContent=(planOn()?"30일 완성 "+EXAMS[S.exam].name:EXAMS[S.exam].name+" "+S.areas.map(areaName).join(", "))+", 시험과 방식 바꾸기";
   const t=day();document.getElementById("sDue").textContent=t.set.filter(i=>!t.read.includes(i)).length;
@@ -1029,16 +1033,23 @@ function renderSetup(){
   <div class="row"><button class="btn pri" id="start"${pick.plan||pick.areas.length?"":" disabled"}>${S.exam?"이대로 바꾸기":"시작하기"}</button></div>
   <p class="muted">기록은 이 기기의 브라우저에만 저장돼요. 시험을 바꿔도 이미 외운 카드는 그대로예요.</p></div>`;
 }
-let stamped=null;
 // 30일 도장판. 방금 끝낸 날은 도장이 찍히는 움직임을 준다
 function stamps(){
-  const c=cur(),d=prog().done,was=stamped;stamped=new Set(Object.keys(d));
-  return `<div class="stamps">${plan().map((p,i)=>{const n=i+1,ok=!!d[n],x=ok?"ok":n===c?"now":"";return `<span class="${x}${ok&&was&&!was.has(String(n))?" pop":""}${p.m!==undefined&&!x?" mo":""}" style="--r:${[-8,5,-3,9,-6,4][i%6]}deg" title="${esc(p.t)}">${p.m!==undefined&&!x?"모의":n}</span>`}).join("")}</div>`;
+  const c=cur(),d=prog().done,f=fresh;fresh=0;
+  return `<div class="stamps">${plan().map((p,i)=>{const n=i+1,ok=!!d[n],x=ok?"ok":n===c?"now":"";return `<span class="${x}${n===f?" pop":""}${p.m!==undefined&&!x?" mo":""}" style="--r:${[-8,5,-3,9,-6,4][i%6]}deg" title="${esc(p.t)}">${p.m!==undefined&&!x?"모의":n}</span>`}).join("")}</div>`;
 }
-const planBtn=()=>`<div class="row"><button class="btn" data-go="plan">전체 일정 보기</button></div>`;
+const dayDone=()=>planOn()&&!!prog().done[day().pd];
+// 하루를 끝낸 화면: 완료 문구와 도장판. 아직 끝나지 않았으면 결과만 보여 준다
+function endHTML(num,txt,btn=""){
+  if(!dayDone())return doneHTML(num,txt,btn+`<button class="btn pri" data-go="today">홈으로</button>`);
+  const n=day().pd,x=plan()[n];
+  return `<div class="done"><div class="num">Day ${n} 완료!</div><p>${txt} ${x?`다음은 Day ${n+1}. ${esc(x.t)}`:"30일을 모두 마쳤어요."}</p>${stamps()}<div class="row">${btn}<button class="btn pri" data-go="today">홈으로</button></div></div>`;
+}
+const redo=()=>S.wrong.length?`<button class="btn" data-quiz="wrong">오답 다시 풀기</button>`:"";
+function renderDone(){if(!dayDone()){go("today");return}app.innerHTML=endHTML("","오늘 공부를 마쳤어요.",redo())}
 function renderPlan(){
   const c=cur();
-  app.innerHTML=`<p class="muted">하루를 빠뜨려도 괜찮아요. 멈춘 날부터 이어져요.</p><ul class="topics" style="margin-top:14px">${plan().map((p,i)=>`<li${i+1===c?' class="now"':""}><span>Day ${i+1}. ${esc(p.t)}</span><small class="muted">${prog().done[i+1]?"완료":i+1===c?"지금":p.c?p.c.length+"장":p.r?"문제 15개":p.m!==undefined?EXAMS[S.exam].mock.n+"문제":""}</small></li>`).join("")}</ul>`;
+  app.innerHTML=`<p class="muted">하루를 빠뜨려도 괜찮아요. 멈춘 날부터 이어져요.</p>${stamps()}<h2>30일 일정</h2><ul class="topics">${plan().map((p,i)=>`<li${i+1===c?' class="now"':""}><span>Day ${i+1}. ${esc(p.t)}</span><small class="muted">${prog().done[i+1]?"완료":i+1===c?"지금":p.c?p.c.length+"장":p.r?"문제 15개":p.m!==undefined?EXAMS[S.exam].mock.n+"문제":""}</small></li>`).join("")}</ul>`;
 }
 // 복습일 문제: 틀린 적 있는 문제, 안 푼 문제, 맞힌 문제 순으로 15개
 function review(n){
@@ -1054,7 +1065,7 @@ function renderReview(){
   const n=planOn()?day().pd:0;if(!plan()[n-1]?.r){go("today");return}
   const r=review(n),left=r.qs.filter(k=>!(k in r.ck)),k=r.qs.length-left.length;
   focus=!!left.length;
-  app.innerHTML=left.length?fbar(k+1,r.qs.length,"today")+qHTML(left[0],"review"):doneHTML(`${Object.values(r.ck).filter(Boolean).length} / ${r.qs.length}`,"오늘 복습을 마쳤어요.",`<button class="btn pri" data-go="today">도장판 보기</button>`);
+  app.innerHTML=left.length?fbar(k+1,r.qs.length,"today")+qHTML(left[0],"review"):endHTML("",`복습 문제 ${r.qs.length}개 중 ${Object.values(r.ck).filter(Boolean).length}개를 맞혔어요.`,redo());
 }
 const examOf=id=>EXAMS[id>2?"sqlp":"sqld"],specOf=id=>examOf(id).mock;
 const secOf=(id,n)=>{let k=0;for(const c of specOf(id).sec){if(n<c)return k;n-=c;k++}};
@@ -1090,36 +1101,44 @@ function renderMock(){
   if(mview==="result"&&r){
     const sp=specOf(r.id),A=examOf(r.id).areas,sc=[r.s1,r.s2,r.s3].slice(0,sp.sec.length),tot=sc.reduce((a,b)=>a+b),full=sp.n*sp.pt,cut=i=>sp.sec[i]*sp.pt*.4,bad=sc.map((x,i)=>x<cut(i)?i+1+"과목":0).filter(Boolean),p=sp.pt===1,pass=!p&&tot>=60&&!bad.length,cnt={};r.w.forEach(k=>{const n=CARDS[QC[k]][1].split("\n")[0];cnt[n]=(cnt[n]||0)+1});
     app.innerHTML=`<div class="deck"><span class="muted">${MNAME[r.id]}, ${r.min}분 걸림</span><b>${p?`${full}점 중 ${tot}점`:`${tot}점, ${pass?"합격권":"아직 부족해요"}`}</b><span>${bad.length?`과락인 과목이 있어요: ${bad.join(", ")}. 과목별로 40% 이상 맞혀야 해요.`:p?"과락인 과목은 없어요.":pass?"과락 없이 60점을 넘겼어요.":"과락은 없지만 60점이 되지 않았어요."}${p?(tot>=45?` 합격선 75점까지 실기 30점 중 ${75-tot}점이 더 필요해요.`:" 실기 30점을 모두 받아도 합격선 75점에 닿지 않아요."):""}</span></div>
-    <ul class="topics" style="margin-top:26px">${sc.map((x,i)=>`<li><span>${A[i+1][0]}</span><small>${x} / ${sp.sec[i]*sp.pt}점 (과락선 ${cut(i)}점)</small></li>`).join("")}</ul>
+    <ul class="topics" style="margin-top:26px">${sc.map((x,i)=>`<li><span>${A[i+1][0]}</span><small>${x} / ${sp.sec[i]*sp.pt}점 (과락선 ${cut(i)}점)</small></li>`).join("")}</ul>${dayDone()&&plan()[day().pd-1].m===r.id?`<h2>Day ${day().pd} 완료!</h2>${stamps()}`:""}
     ${r.w.length?`<h2>다시 볼 내용</h2><ul class="topics">${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`<li><span>${esc(n)}</span><small class="muted">${c}개 틀림</small></li>`).join("")}</ul><p class="muted">틀린 문제 ${r.w.length}개를 오답 노트에 넣었어요. 해설은 거기에서 다시 풀면 볼 수 있어요.</p>`:""}
     <div class="row"><button class="btn" data-ml>모의고사 목록</button>${r.w.length?`<button class="btn pri" data-go="wrong">오답 다시 풀기</button>`:""}</div>`;return;
   }
   const sp=EXAMS[S.exam].mock;
   app.innerHTML=`<p class="muted">${sp.n}문제, ${sp.min}분. ${S.exam==="sqlp"?"실제 시험은 실기까지 180분이라 객관식에 120분을 잡았어요. ":""}시작하면 시간이 바로 흐르고, 창을 닫아도 멈추지 않아요.</p><ul class="topics" style="margin-top:14px">${sp.ids.map(id=>{const n=MNAME[id],b=rs.filter(x=>x.id===id).map(x=>x.s1+x.s2+(x.s3||0));return `<li class="mk"><span>${n}<small class="muted">${b.length?`최근 ${b[b.length-1]}점, 최고 ${Math.max(...b)}점`:id===2||id===4?"매일 공부한 문제에서 무작위로":id===3?"3과목은 처음 보는 문제로":"처음 보는 문제로만"}</small></span><button class="btn pri" data-ms="${id}">시작</button></li>`}).join("")}</ul>`;
 }
-function planDeck(){
-  const t=day(),n=t.pd;if(n>30)return `<div class="deck"><b>30일 완성!</b><span class="muted">시험 전까지 모의고사와 오답을 반복해 보세요.</span></div>`;
-  const p=plan()[n-1],D=(h,q,v,b)=>deck(h,q,v,b,"Day "+n);
-  if(prog().done[n]&&t.set.every(i=>i in t.ck)){const x=plan()[n];return `<div class="deck"><b>Day ${n} 완료!</b><span class="muted">${x?`다음은 Day ${n+1}. ${esc(x.t)}`:"30일을 모두 마쳤어요."}</span></div>${x?`<div class="row"><button class="btn" data-ahead>다음 날 것 미리 하기</button></div>`:""}`}
-  if(p.r){const r=review(n),l=r.qs.filter(k=>!(k in r.ck)).length;return D(esc(p.t),`지금까지 배운 내용에서 ${l}문제`,"review","복습 시작")}
-  if(p.m!==undefined)return D(esc(p.t),S.mock?"풀던 시험이 있어요":`${EXAMS[S.exam].mock.n}문제, ${EXAMS[S.exam].mock.min}분`,"mock",S.mock?"이어서 풀기":"시험 보러 가기");
-  if(p.w)return S.wrong.length?D(esc(p.t),`오답 노트에 ${S.wrong.length}문제가 있어요`,"wrong","오답 풀기")+`<div class="row"><button class="btn" data-fin>오늘은 여기까지 하고 완료</button></div>`:`<div class="deck"><span class="d">Day ${n}</span><b>오답이 없어요</b><span class="muted">정리할 문제가 없으니 바로 완료할 수 있어요.</span></div><div class="row"><button class="btn pri" data-fin>완료하기</button></div>`;
-  return null;
+// 첫 화면: 오늘 할 내용, 오늘 배울 내용, 맨 아래 공부 시작
+const cta=(v,b,x="")=>`<div class="cta"><div class="wrap">${x}<button class="btn pri" ${v==="due"?`data-quiz="due"`:v==="ahead"?"data-ahead":v==="fin"?"data-fin":`data-go="${v}"`}>${b}</button></div></div>`;
+const todo=l=>`<h2>오늘 할 내용</h2><ol class="todo">${l.map(([ok,h,p],i)=>`<li${ok?' class="ok"':""}><i>${ok?icon(true).replace("정답","완료"):i+1}</i><span>${h}</span><small class="muted">${p}</small></li>`).join("")}</ol>`;
+const learn=(l,h="오늘 배울 내용")=>l.length?`<h2>${h}</h2><ul class="topics">${l.map(([t,p=""])=>`<li><span>${esc(t)}</span><small class="muted">${p}</small></li>`).join("")}</ul>`:"";
+const cardT=i=>CARDS[i][1].split("\n")[0];
+// 그날 배울 내용 목록: 새 카드, 복습 범위, 시험 과목, 틀린 내용
+function subjects(p){
+  if(p.c)return p.c.map(i=>[cardT(i)]);
+  if(p.r)return plan().slice(p.r[0]-1,p.r[1]).map(x=>[x.t]);
+  if(p.m!==undefined)return EXAMS[S.exam].mock.sec.map((n,i)=>[EXAMS[S.exam].areas[i+1][0],n+"문제"]);
+  const c={};S.wrong.forEach(k=>{const n=cardT(QC[k]);c[n]=(c[n]||0)+1});return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(([n,x])=>[n,x+"개"]);
 }
-const deck=(h,p,v,b,d)=>`<div class="deck">${d?`<span class="d">${d}</span>`:""}<b>${h}</b><span class="muted">${p}</span><button class="btn pri" ${v==="due"?`data-quiz="due"`:`data-go="${v}"`}>${b}</button></div>`;
 function renderToday(){
-  const pl=planOn(),pd=pl?planDeck():null;
-  if(pd){app.innerHTML=stamps()+pd+planBtn();return}
-  const t=day(),n=t.set.length,r=t.read.length,ck=Object.keys(t.ck).length,good=Object.values(t.ck).filter(Boolean).length;
-  const st=(ok,h,p)=>`<li class="${ok?"ok":""}"><div>${h}</div><small class="muted">${p}</small></li>`;
-  const h=pl?esc(plan()[t.pd-1].t):"",d=pl?"Day "+t.pd:"";
-  app.innerHTML=(pl?stamps():"")+(!n?`<div class="deck"><b>오늘은 쉬는 날</b><span class="muted">복습할 카드가 없어요. 문제 탭에서 전체 문제를 풀 수 있어요.</span></div>`
-   :r<n?deck(h||`오늘 요약 ${n}장`,`요약 ${n}장을 읽고 문제 ${n}개를 풀면 ${pl?"도장을 찍어요":"오늘 공부가 끝나요"}`,"cards",r?"이어서 읽기":"오늘 공부 시작",d)
-   :ck<n?deck(h||`확인 문제 ${n-ck}개`,`방금 읽은 카드에서 ${n-ck}문제가 남았어요`,"due",ck?"이어서 풀기":"문제 풀기",d)
-   :`<div class="deck"><b>오늘 학습 끝!</b><span class="muted">확인 문제 ${n}개 중 ${good}개를 맞혔어요. 틀린 내용은 내일 다시 나와요.</span></div>`)
-  +`<ol class="steps">${st(r>=n,"요약 읽기",`${r}/${n}장`)}${st(ck>=n,"확인 문제",`${ck}/${n}개`)}${st(!S.wrong.length,"오답 풀기",S.wrong.length?S.wrong.length+"개 남음":"오답 없음")}</ol>`
-  +(S.exam&&!prog()?`<div class="row"><button class="btn" data-go="setup">30일 완성 일정으로 바꾸기</button></div>`:"")
-  +(n?`<h2>오늘 배울 내용</h2><ul class="topics">${t.set.map(i=>`<li><span>${esc(CARDS[i][1].split("\n")[0])}</span><small class="muted">${i in t.ck?(t.ck[i]?"맞힘":"틀림"):t.read.includes(i)?"읽음":""}</small></li>`).join("")}</ul>`:"")+(pl?planBtn():"");
+  const pl=planOn(),t=day(),pd=t.pd,p=pl?plan()[pd-1]:null,n=t.set.length,r=t.read.length,ck=Object.keys(t.ck).length;
+  const top=(h,x="")=>`<div class="deck">${pl?`<div class="meta"><span class="muted">${pd>30?"30일을 모두 마쳤어요":`30일 중 ${pd}일차`}</span><button data-go="plan">도장판 보기</button></div>`:""}<b>${h}</b>${x?`<span class="muted">${x}</span>`:""}</div>`;
+  const wr=S.wrong.length?[[false,"오답 풀기 (선택)",S.wrong.length+"개"]]:[];
+  let h;
+  if(pl&&pd>30)h=top("30일 완성!","시험 전까지 모의고사와 오답을 반복해 보세요.")+cta("mock","모의고사 풀기");
+  else if(pl&&prog().done[pd]&&t.set.every(i=>i in t.ck)){
+    const x=plan()[pd];
+    h=top("오늘 공부를 마쳤어요",x?`다음은 Day ${pd+1}. ${esc(x.t)}`:"30일을 모두 마쳤어요.")+(x?learn(x.w?[]:subjects(x),"다음에 배울 내용")+cta("ahead","다음 날 것 미리 하기"):"");
+  }else if(p?.r){const v=review(pd),k=Object.keys(v.ck).length;h=top(esc(p.t))+todo([[false,"복습 문제 풀기",`${k}/${v.qs.length}개`]])+learn(subjects(p),"오늘 복습할 내용")+cta("review",k?"이어서 풀기":"공부 시작")}
+  else if(p?.m!==undefined){const e=EXAMS[S.exam].mock;h=top(esc(p.t),S.mock?"풀던 시험이 있어요.":"")+todo([[false,"모의고사 풀기",`${e.n}문제, ${e.min}분`]])+learn(subjects(p),"시험 범위")+cta("mock",S.mock?"이어서 풀기":"시험 보러 가기")}
+  else if(p?.w)h=S.wrong.length?top(esc(p.t))+todo([[false,"오답 다시 풀기",S.wrong.length+"개"]])+learn(subjects(p),"다시 볼 내용")+cta("wrong","공부 시작",`<button class="btn" data-fin>여기서 완료</button>`):top("오답이 없어요","정리할 문제가 없으니 바로 완료할 수 있어요.")+cta("fin","완료하기");
+  else if(!n)h=top("오늘은 쉬는 날","복습할 카드가 없어요. 문제 탭에서 전체 문제를 풀 수 있어요.");
+  else h=top(pl?esc(p.t):ck<n?`오늘 요약 ${n}장`:"오늘 공부를 마쳤어요",ck<n?"":`확인 문제 ${n}개 중 ${Object.values(t.ck).filter(Boolean).length}개를 맞혔어요. 틀린 내용은 내일 다시 나와요.`)
+    +todo([[r>=n,"요약 카드 읽기",`${r}/${n}장`],[ck>=n,"확인 문제 풀기",`${ck}/${n}개`],...wr])
+    +learn(t.set.map(i=>[cardT(i),i in t.ck?(t.ck[i]?"맞힘":"틀림"):t.read.includes(i)?"읽음":p&&!p.c.includes(i)?"복습":""]))
+    +(r<n?cta("cards",r?"이어서 읽기":"공부 시작"):ck<n?cta("due",ck?"이어서 풀기":"문제 풀기"):"");
+  if(!prog())h+=`<div class="row"><button class="btn" data-go="setup">30일 완성 일정으로 바꾸기</button></div>`;
+  app.innerHTML=h;
 }
 function openCards(m){
   cardMode=m;
@@ -1146,12 +1165,13 @@ function renderRun(){
   if(run.k==="due"){
     const t=day(),l=toCheck(),ck=Object.keys(t.ck).length;
     focus=!!l.length;
-    app.innerHTML=l.length?fbar(ck+1,ck+l.length,"today")+qHTML(qFor(l[0]),"today"):doneHTML(`${Object.values(t.ck).filter(Boolean).length} / ${ck}`,"오늘 확인 문제를 모두 풀었어요.",`${S.wrong.length?`<button class="btn" data-quiz="wrong">오답 다시 풀기</button>`:""}<button class="btn pri" data-go="today">${planOn()?"도장판 보기":"오늘 화면으로"}</button>`);
+    app.innerHTML=l.length?fbar(ck+1,ck+l.length,"today")+qHTML(qFor(l[0]),"today"):endHTML("오늘 공부 끝!",`확인 문제 ${ck}개 중 ${Object.values(t.ck).filter(Boolean).length}개를 맞혔어요.`,redo());
     return;
   }
   const n=run.list.length;focus=run.i<n;
   app.innerHTML=focus?fbar(run.i+1,n,back)+qHTML(run.list[run.i],run.k==="wrong"?"wrong":"quiz")
-   :run.k==="wrong"?doneHTML(S.wrong.length?`오답 ${S.wrong.length}개 남음`:"오답을 모두 풀었어요",S.wrong.length?"틀린 문제만 다시 풀어 볼까요?":"맞힌 문제는 오답 노트에서 빠졌어요.",S.wrong.length?`<button class="btn pri" data-quiz="wrong">남은 오답 풀기</button>`:`<button class="btn pri" data-go="today">오늘 화면으로</button>`)
+   :run.k==="wrong"&&!S.wrong.length&&dayDone()&&plan()[day().pd-1].w?endHTML("","오답을 모두 풀었어요.")
+   :run.k==="wrong"?doneHTML(S.wrong.length?`오답 ${S.wrong.length}개 남음`:"오답을 모두 풀었어요",S.wrong.length?"틀린 문제만 다시 풀어 볼까요?":"맞힌 문제는 오답 노트에서 빠졌어요.",S.wrong.length?`<button class="btn pri" data-quiz="wrong">남은 오답 풀기</button>`:`<button class="btn pri" data-go="today">홈으로</button>`)
    :doneHTML("끝까지 풀었어요",`${n}문제 중 ${run.list.filter(i=>S.qlog[i]?.ok).length}개를 맞혔어요.`,`<button class="btn pri" data-go="quiz">문제 목록으로</button>`);
 }
 function renderWrong(){
@@ -1273,8 +1293,8 @@ function renderEssay(){
 function render(){
   focus=false;clearInterval(tick);
   const bk=view==="book";document.getElementById("book-btn").textContent=bk?"홈으로":"정리본";document.querySelector("header").classList.toggle("stick",bk);
-  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===({plan:"today",review:"today",mock:"quiz",lab:"quiz",essay:"quiz"}[view]||view)));
-  ({plan:renderPlan,review:renderReview,mock:renderMock,setup:renderSetup,today:renderToday,cards:renderCards,quiz:renderQuiz,wrong:renderWrong,book:renderBook,lab:renderLab,essay:renderEssay})[view]();stats();
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===({plan:"today",done:"today",review:"today",mock:"quiz",lab:"quiz",essay:"quiz"}[view]||view)));
+  ({plan:renderPlan,done:renderDone,review:renderReview,mock:renderMock,setup:renderSetup,today:renderToday,cards:renderCards,quiz:renderQuiz,wrong:renderWrong,book:renderBook,lab:renderLab,essay:renderEssay})[view]();stats();
 }
 function go(v){if(!S.exam&&v!=="book")v="setup";if((v==="plan"||v==="review")&&!planOn())v="today";if(v==="mock"&&!S.mock)mview="list";if(v==="setup")pick=null;if(v!==view||v==="quiz"||v==="wrong")run=null;if(v==="essay"&&S.exam!=="sqlp")v="quiz";labI=essI=null;view=v;if(v==="cards")openCards(cardMode);if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);render();scrollTo(0,0)}
 document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.v)});
@@ -1293,7 +1313,7 @@ app.addEventListener("click",e=>{
   const sb=t.closest("[data-sub]");if(sb){if(sb.dataset.sub==="yes"){submitMock();render();scrollTo(0,0)}else{ask=sb.dataset.sub==="ask";render()}return}
   const ms=t.closest("[data-ms]");if(ms){startMock(+ms.dataset.ms);render();scrollTo(0,0);return}
   if(t.closest("[data-ml]")){mview="list";render();return}
-  if(t.closest("[data-fin]")){finish(day().pd);render();return}
+  if(t.closest("[data-fin]")){finish(day().pd);go("done");return}
   if(t.closest("[data-ahead]")){fill(day());render();scrollTo(0,0);return}
   const bk=t.closest("[data-back]");if(bk){go(bk.dataset.back);return}
   const hi=t.closest("[data-hint]");if(hi){hi.closest(".q").querySelector(":scope>.note").hidden=false;hi.hidden=true;return}
