@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SQL 데일리</title>
-<meta name="description" content="SQLD와 SQLP를 하루 10장 요약 카드와 확인 문제로 공부해요">
+<meta name="description" content="SQLD 30일 완성 일정, 요약 카드, 확인 문제, 모의고사로 SQLD와 SQLP를 공부해요">
 <meta name="theme-color" content="#ffd95c">
 <meta name="apple-mobile-web-app-title" content="SQL 데일리">
 <link rel="manifest" href="manifest.webmanifest">
@@ -59,6 +59,10 @@ button.deck{cursor:pointer}
 .note{margin:auto 0 0;background:light-dark(#fff3c4,#3d3724);border-radius:10px;padding:10px 12px;font-size:15px;word-break:keep-all}
 details{margin-top:10px}summary{cursor:pointer;min-height:44px;padding:10px 0;font-weight:500}details .flash{min-height:0;margin:14px 0 20px}
 .topics{list-style:none;padding:0;margin:0}.topics li{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.topics small{flex:none}
+.grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}.grid>*{font:inherit;font-size:14px;display:grid;place-items:center;min-height:34px;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--mut)}.grid button{min-height:44px;cursor:pointer}.grid .ok{background:#ffd95c;border-color:#ffd95c;color:#22202e}.grid .now{border:2px solid var(--ink);color:var(--ink);font-weight:700}
+.topics .now{font-weight:700}.topics .mk{align-items:center}.mk small{display:block}.mk .btn{flex:none}
+.exam{display:flex;justify-content:space-between;align-items:center;position:sticky;top:8px;z-index:3}.exam .num{font-size:26px;line-height:1}
+.opt[aria-pressed=true]{background:#ffd95c;border-color:#ffd95c;color:#22202e;font-weight:500}
 .btn:disabled{opacity:.4;cursor:default}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
 .btn{font:inherit;font-weight:500;min-height:52px;padding:10px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;flex:1 1 130px}
@@ -204,7 +208,49 @@ const CARDS=[
 [4, "Top N과 페이징 처리", "인라인 뷰에서 정렬한 뒤 바깥에서 ROWNUM으로 자름.\nCOUNT STOPKEY: 필요한 건수만 읽고 멈춤\n소트까지 생략하려면 ORDER BY에 맞는 인덱스가 필요"],
 [4, "Lock의 종류와 블로킹", "공유(S) Lock: 다른 공유 Lock과 함께 걸 수 있음\n배타(X) Lock: 어떤 Lock과도 함께 걸 수 없음\n블로킹: 먼저 걸린 Lock 때문에 기다리는 상태\n교착상태: 서로 상대의 Lock을 기다리는 상태"],
 [4, "트랜잭션 격리 수준", "Read Uncommitted: Dirty Read까지 모두 발생\nRead Committed: Dirty Read 방지 (Oracle 기본값)\nRepeatable Read: Non-Repeatable Read까지 방지\nSerializable: Phantom Read까지 모두 방지"],
-[4, "동시성 제어와 다중 버전", "비관적: 읽을 때 미리 Lock (SELECT ... FOR UPDATE)\n낙관적: 저장할 때 값이 바뀌었는지 확인\nMVCC: 변경 전 값을 Undo에서 만들어 읽어, 읽기와 쓰기가 서로 막지 않음"]
+[4, "동시성 제어와 다중 버전", "비관적: 읽을 때 미리 Lock (SELECT ... FOR UPDATE)\n낙관적: 저장할 때 값이 바뀌었는지 확인\nMVCC: 변경 전 값을 Undo에서 만들어 읽어, 읽기와 쓰기가 서로 막지 않음"],
+// SQLD 30일 완성용 추가
+[1, "정규화의 목적과 이상 현상", "정규화: 중복을 없애 이상 현상을 막는 과정\n삽입 이상: 필요 없는 값까지 있어야 넣을 수 있음\n갱신 이상: 여러 행을 다 고치지 않으면 값이 어긋남\n삭제 이상: 지우면 안 되는 정보까지 사라짐"],
+[1, "함수적 종속", "X → Y: X 값이 정해지면 Y 값이 하나로 정해짐. X는 결정자, Y는 종속자\n완전 종속: PK 전체로만 결정됨\n부분 종속: PK 일부로도 결정됨 (2정규형에서 제거)\n이행 종속: PK → A → B로 이어짐 (3정규형에서 제거)"],
+[1, "NULL 속성의 이해", "NULL: 아직 정해지지 않았거나 모르는 값\n0이나 빈칸과 다름\nNULL과의 산술 연산 결과는 NULL\nNULL과의 비교 결과는 Unknown (참이 아님)"],
+[1, "자기 참조 관계와 계층 구조", "한 엔터티의 인스턴스가 같은 엔터티의 다른 인스턴스와 맺는 관계.\n예: 사원 - 관리자, 부서 - 상위부서\n구현: 같은 테이블에 상위 키 컬럼(관리자번호)을 FK로 둠"],
+[1, "관계와 조인의 이해", "관계: 부모의 식별자를 자식이 상속받아 생김\n조인: 상속받은 속성(FK)으로 떨어진 데이터를 다시 연결하는 것"],
+[1, "모델이 표현하는 트랜잭션", "트랜잭션: 하나의 업무 단위로 묶여 함께 성공하거나 실패해야 하는 작업\n필수 관계는 두 데이터가 함께 생겨야 한다는 뜻\n예: 주문과 주문상세는 하나의 트랜잭션으로 저장"],
+[2, "관계형 데이터베이스 기본 용어", "테이블: 데이터를 저장하는 기본 단위\n행(튜플): 데이터 한 건\n열(속성): 데이터 항목 하나\nPK: 행을 유일하게 구별\nFK: 다른 테이블의 PK를 참조"],
+[2, "SELECT 문과 별칭", "SELECT DISTINCT 컬럼: 중복 제거\n컬럼 AS 별칭: AS는 생략 가능\n별칭에 공백이나 특수문자가 있으면 큰따옴표로 감쌈\n문자열 연결: Oracle은 ||, SQL Server는 +"],
+[2, "연산자 우선순위", "괄호 → 산술 → 연결 → 비교 → NOT → AND → OR\nAND가 OR보다 먼저 묶임\nA OR B AND C = A OR (B AND C)"],
+[2, "BETWEEN, IN, LIKE", "BETWEEN a AND b: a와 b를 모두 포함\nIN (목록): 목록 중 하나와 같으면 참\nLIKE %: 0글자 이상\nLIKE _: 정확히 1글자\nESCAPE: %나 _를 글자 그대로 찾을 때"],
+[2, "NULL 비교와 3값 논리", "NULL 확인: IS NULL, IS NOT NULL만 사용\n= NULL, <> NULL: 항상 Unknown이라 행이 나오지 않음\nTRUE OR Unknown = TRUE\nFALSE AND Unknown = FALSE\nNOT Unknown = Unknown"],
+[2, "문자 함수", "SUBSTR('SQLD', 2, 2): 'QL'\nINSTR('SQLD', 'L'): 3\nLENGTH('SQLD'): 4\nLPAD('7', 3, '0'): '007'\nREPLACE('A-B', '-'): 'AB'\nLTRIM / RTRIM / TRIM: 왼쪽 / 오른쪽 / 양쪽의 글자 제거"],
+[2, "숫자 함수", "ROUND(12.567, 1): 12.6 (반올림)\nTRUNC(12.567, 1): 12.5 (버림)\nCEIL(12.1): 13 (크거나 같은 최소 정수)\nFLOOR(12.9): 12 (작거나 같은 최대 정수)\nMOD(7, 3): 1 (나머지)"],
+[2, "날짜 함수 (Oracle)", "SYSDATE: 현재 날짜와 시각\n날짜 + 1: 하루 뒤, + 1/24: 1시간 뒤\n날짜 - 날짜: 일수 (숫자)\nADD_MONTHS(날짜, n): n개월 뒤\nLAST_DAY(날짜): 그달의 마지막 날\nEXTRACT(YEAR FROM 날짜): 연도"],
+[2, "형변환 함수", "TO_CHAR(날짜 또는 숫자, 형식): 문자로\nTO_NUMBER(문자): 숫자로\nTO_DATE(문자, 형식): 날짜로\n명시적 형변환: 함수로 직접 바꿈\n암시적 형변환: DB가 알아서 바꿈"],
+[2, "CASE와 DECODE", "CASE WHEN 조건 THEN 값 ELSE 값 END: 위에서부터 처음 참인 조건의 값\nELSE 생략: 맞는 조건이 없으면 NULL\nDECODE(컬럼, 값1, 결과1, 기본값): Oracle 전용, 같은지만 비교"],
+[2, "집계 함수", "COUNT(*): NULL 포함 전체 행 수\nCOUNT(컬럼): NULL을 뺀 행 수\nCOUNT(DISTINCT 컬럼): NULL을 뺀 서로 다른 값의 수\nSUM, AVG, MAX, MIN: NULL을 빼고 계산"],
+[2, "GROUP BY와 HAVING", "GROUP BY: 같은 값끼리 묶음. NULL도 하나의 그룹\nWHERE: 묶기 전에 행을 거름 (집계 함수 불가)\nHAVING: 묶은 뒤 그룹을 거름 (집계 함수 가능)\nSELECT에는 GROUP BY 컬럼과 집계 함수만 쓸 수 있음"],
+[2, "ORDER BY", "기본은 ASC(오름차순), 내림차순은 DESC\n컬럼명, 별칭, 컬럼 순번(1, 2...) 모두 사용 가능\n컬럼마다 정렬 방향을 따로 지정\nSELECT에 없는 컬럼으로도 정렬 가능"],
+[2, "조인의 기본", "등가 조인: = 로 연결\n비등가 조인: BETWEEN, >, < 등으로 연결\nCROSS JOIN: 조건 없이 모든 조합 (행 수를 곱함)\nN개 테이블 조인: 조건이 최소 N-1개 필요"],
+[2, "OUTER JOIN", "LEFT: 왼쪽 행은 모두 남김\nRIGHT: 오른쪽 행은 모두 남김\nFULL: 양쪽 모두 남김\n짝이 없는 쪽 컬럼은 NULL로 채움\nOracle (+): 데이터가 부족해 NULL이 채워지는 쪽에 붙임"],
+[2, "서브쿼리의 위치별 이름", "SELECT 절: 스칼라 서브쿼리 (한 행, 한 컬럼만)\nFROM 절: 인라인 뷰\nWHERE, HAVING 절: 중첩 서브쿼리"],
+[2, "단일행, 다중행 서브쿼리", "단일행: =, <, >, <> 사용. 결과가 한 행 이하\n다중행: IN, ANY, ALL, EXISTS 사용\n> ALL: 가장 큰 값보다 큼\n> ANY: 가장 작은 값보다 큼\n다중컬럼: (A, B) IN (SELECT A, B ...)"],
+[2, "연관 서브쿼리와 EXISTS", "연관 서브쿼리: 메인 쿼리의 컬럼을 서브쿼리 안에서 사용\n비연관 서브쿼리: 혼자서도 실행 가능\nEXISTS: 결과가 한 건이라도 있으면 TRUE. 값은 상관없음"],
+[2, "뷰(View)", "실제 데이터를 갖지 않고 SELECT 문만 저장한 가상 테이블.\n독립성: 테이블 구조가 바뀌어도 프로그램을 덜 고침\n편리성: 복잡한 쿼리를 단순하게 사용\n보안성: 숨길 컬럼을 빼고 보여 줌"],
+[2, "집합 연산자", "UNION: 합집합 (중복 제거)\nUNION ALL: 합집합 (중복 유지)\nINTERSECT: 교집합 (중복 제거)\nMINUS / EXCEPT: 차집합 (중복 제거)"],
+[2, "GROUPING 함수", "GROUPING(컬럼): 소계나 합계 때문에 묶여 사라진 컬럼이면 1, 아니면 0\n활용: CASE WHEN GROUPING(DEPT) = 1 THEN '합계' ELSE DEPT END"],
+[2, "윈도우 함수 구문", "함수() OVER (PARTITION BY 그룹 ORDER BY 순서 ROWS/RANGE 범위)\nPARTITION BY: 그룹을 나누되 행은 줄지 않음\nROWS: 행 개수 기준\nRANGE: 값 기준 (같은 값은 함께 포함)"],
+[2, "FIRST_VALUE와 LAST_VALUE", "FIRST_VALUE: 범위의 첫 값\nLAST_VALUE: 범위의 마지막 값\n기본 범위가 현재 행까지라 LAST_VALUE는 현재 행(과 같은 순위)의 값이 나옴\n진짜 마지막 값: ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING"],
+[2, "비율과 분할 함수", "RATIO_TO_REPORT: 합계에서 차지하는 비율\nPERCENT_RANK: (순위 - 1) ÷ (행 수 - 1). 0부터 1까지\nCUME_DIST: 현재 값 이하인 행의 비율. 0보다 크고 1 이하\nNTILE(n): n개 그룹으로 나눈 번호"],
+[2, "TOP N 쿼리", "Oracle: 인라인 뷰에서 정렬 후 ROWNUM <= N\n표준: ORDER BY ... FETCH FIRST N ROWS ONLY\nSQL Server: SELECT TOP(N) ...\nWITH TIES: 마지막 순위와 동점인 행도 포함"],
+[2, "계층형 질의의 함수", "LEVEL: 루트가 1, 아래로 갈수록 1씩 증가\nCONNECT_BY_ISLEAF: 자식이 없으면 1\nSYS_CONNECT_BY_PATH: 루트부터 현재까지의 경로\nCONNECT_BY_ROOT: 루트의 값\nORDER SIBLINGS BY: 같은 부모를 둔 형제끼리만 정렬"],
+[2, "셀프 조인", "같은 테이블을 별칭을 다르게 해 두 번 이상 조인.\n사원과 관리자의 이름을 한 줄에 보여 줄 때 사용\nFROM EMP E LEFT JOIN EMP M ON E.MGR = M.EMPNO"],
+[2, "PIVOT과 UNPIVOT", "PIVOT: 행의 값을 컬럼으로 펼침 (집계 함수 필요)\nUNPIVOT: 컬럼을 행으로 내림\nPIVOT (SUM(AMT) FOR MM IN ('01', '02'))"],
+[2, "정규 표현식 기호", "^ : 시작, $ : 끝\n. : 아무 글자 하나\n* : 0번 이상, + : 1번 이상, ? : 0번 또는 1번\n{n,m} : n번 이상 m번 이하\n[abc] : 셋 중 하나, [^abc] : 셋이 아닌 글자\n\\d : 숫자, | : 또는"],
+[2, "정규 표현식 함수", "REGEXP_LIKE: 맞는지 확인 (WHERE에서 사용)\nREGEXP_SUBSTR: 맞는 부분을 꺼냄\nREGEXP_REPLACE: 맞는 부분을 바꿈\nREGEXP_INSTR: 맞는 부분의 위치\nREGEXP_COUNT: 맞는 횟수"],
+[2, "INSERT, UPDATE, DELETE, MERGE", "INSERT INTO T (컬럼) VALUES (값): 행 추가\nUPDATE T SET 컬럼 = 값 WHERE 조건: 행 수정\nDELETE FROM T WHERE 조건: 행 삭제\nMERGE: 있으면 UPDATE, 없으면 INSERT"],
+[2, "제약조건과 참조 옵션", "PRIMARY KEY, UNIQUE, NOT NULL, CHECK, FOREIGN KEY\nON DELETE CASCADE: 부모를 지우면 자식도 삭제\nON DELETE SET NULL: 부모를 지우면 자식의 FK를 NULL로\n옵션이 없으면: 자식이 있는 부모는 지울 수 없음"],
+[2, "CREATE와 ALTER", "CREATE TABLE T AS SELECT ...: 구조와 데이터 복사 (CTAS)\nALTER TABLE T ADD (컬럼 타입): 컬럼 추가\nALTER TABLE T MODIFY (컬럼 타입): 컬럼 변경 (Oracle)\nALTER TABLE T DROP COLUMN 컬럼: 컬럼 삭제\nALTER TABLE T RENAME COLUMN A TO B: 이름 변경"],
+[2, "COMMIT, ROLLBACK, SAVEPOINT", "COMMIT: 변경을 영구 저장\nROLLBACK: 마지막 COMMIT 이후 변경을 모두 취소\nSAVEPOINT A 후 ROLLBACK TO A: A 이후만 취소"],
+[2, "GRANT, REVOKE와 ROLE", "GRANT 권한 ON 객체 TO 사용자: 권한 부여\nREVOKE 권한 ON 객체 FROM 사용자: 권한 회수\nROLE: 여러 권한을 묶은 것\nWITH GRANT OPTION: 받은 객체 권한을 다른 사람에게 줄 수 있음\nWITH ADMIN OPTION: 시스템 권한이나 롤을 다시 줄 수 있음"]
 ];
 const Q=[
 // 1과목
@@ -307,7 +353,149 @@ const Q=[
 [4, "최근 거래 10건을 올바르게 구하는 SQL은?", null, ["SELECT * FROM TRX WHERE ROWNUM <= 10 ORDER BY TRX_DT DESC", "SELECT * FROM TRX ORDER BY TRX_DT DESC WHERE ROWNUM <= 10", "SELECT * FROM (SELECT * FROM TRX WHERE ROWNUM <= 10) ORDER BY TRX_DT DESC", "SELECT * FROM (SELECT * FROM TRX ORDER BY TRX_DT DESC) WHERE ROWNUM <= 10"], 3, "정렬을 먼저 끝낸 뒤 바깥에서 10건을 잘라야 합니다. ①과 ③은 아무 10건을 뽑은 뒤 정렬합니다."],
 [4, "다음 중 두 세션이 동시에 걸 수 있는 Lock 조합은? (같은 자원)", null, ["공유 Lock + 공유 Lock", "공유 Lock + 배타 Lock", "배타 Lock + 배타 Lock", "모두 불가능하다"], 0, "공유 Lock끼리만 호환됩니다."],
 [4, "같은 조건으로 두 번 조회했더니 두 번째에 없던 행이 나타나는 현상은?", null, ["Dirty Read", "Phantom Read", "Lost Update", "Deadlock"], 1, "Phantom Read이며 표준에서는 Serializable 수준에서 막습니다."],
-[4, "조회할 때 Lock을 걸지 않고, 수정할 때 변경일시가 그대로인지 확인하는 방식은?", null, ["비관적 동시성 제어", "직렬화 수준 제어", "낙관적 동시성 제어", "테이블 Lock"], 2, "충돌이 드물다고 보고 저장하는 순간에만 확인하는 낙관적 방식입니다."]
+[4, "조회할 때 Lock을 걸지 않고, 수정할 때 변경일시가 그대로인지 확인하는 방식은?", null, ["비관적 동시성 제어", "직렬화 수준 제어", "낙관적 동시성 제어", "테이블 Lock"], 2, "충돌이 드물다고 보고 저장하는 순간에만 확인하는 낙관적 방식입니다."],
+// SQLD 30일 완성: 확인 문제와 모의고사 2회
+[1, "수강 기록을 지웠더니 과목 정보까지 함께 사라졌다. 어떤 이상 현상인가?", "수강(학번, 과목코드, 과목명, 성적) 테이블 하나로 관리", ["참조 이상", "삽입 이상", "삭제 이상", "갱신 이상"], 2, "함께 지워지면 안 되는 과목 정보가 사라졌으므로 삭제 이상입니다. 과목 테이블을 분리하면 막을 수 있습니다."],
+[1, "'주문번호 → 고객번호 → 고객등급'에서 고객등급은 주문번호에 어떻게 종속되는가?", "주문(주문번호, 고객번호, 고객등급), PK = 주문번호", ["부분 함수 종속", "다치 종속", "종속 관계가 없다", "이행 함수 종속"], 3, "PK가 아닌 고객번호를 거쳐 결정되므로 이행 함수 종속이고 3정규형 위반입니다."],
+[1, "BONUS가 NULL인 직원의 SAL + BONUS 결과는?", "SAL = 300, BONUS = NULL", ["300", "NULL", "0", "오류"], 1, "NULL이 들어간 산술 연산의 결과는 NULL입니다. 300을 얻으려면 SAL + NVL(BONUS, 0)으로 씁니다."],
+[1, "사원 테이블의 관리자번호가 같은 테이블의 사원번호를 참조할 때 옳은 설명은?", null, ["한 관리자는 한 명의 사원만 관리할 수 있다", "관리자용 테이블이 반드시 따로 있어야 한다", "최고 관리자 때문에 관리자번호는 NULL을 허용해야 한다", "관리자번호는 반드시 PK에 포함해야 한다"], 2, "최고 관리자는 위에 관리자가 없으므로 관리자번호가 NULL입니다."],
+[1, "고객(고객번호 PK)과 주문(주문번호 PK, 고객번호 FK)에서 주문한 고객의 이름을 구할 때 조인 컬럼은?", null, ["고객이름", "고객번호", "주문번호", "주문일자"], 1, "주문이 고객에게서 상속받은 고객번호(FK)로 연결합니다."],
+[1, "주문에 주문상세가 반드시 1건 이상 있어야 하는 모델에서 알맞은 처리는?", null, ["주문상세가 실패해도 주문은 남긴다", "INSERT마다 자동 커밋한다", "주문과 주문상세의 INSERT를 한 트랜잭션으로 묶는다", "주문을 커밋한 뒤 주문상세를 나중에 따로 저장한다"], 2, "필수 관계인 데이터는 함께 저장되거나 함께 취소되어야 합니다."],
+[2, "다른 테이블의 기본키를 참조하는 컬럼은?", null, ["기본키(PK)", "대체키", "후보키", "외래키(FK)"], 3, "외래키는 두 테이블의 관계를 나타내고 참조 무결성을 지킵니다."],
+[2, "다음 SQL의 결과 행 수는?", "T(A, B): (1,1), (1,1), (1,2), (2,1)\nSELECT DISTINCT A, B FROM T;", ["1", "2", "3", "4"], 2, "(A, B) 조합으로 중복을 없애므로 (1,1), (1,2), (2,1)의 3행입니다."],
+[2, "다음 SQL의 결과 행 수는?", "T(A, B): (1,1), (1,2), (2,1), (2,2)\nSELECT * FROM T WHERE A = 1 OR A = 2 AND B = 1;", ["1", "2", "3", "4"], 2, "A = 1 OR (A = 2 AND B = 1)로 묶이므로 (1,1), (1,2), (2,1)의 3행입니다."],
+[2, "이름에 밑줄(_)이 들어 있는 행을 찾는 조건은?", null, ["NAME = '%_%'", "NAME LIKE '%#_%' ESCAPE '#'", "NAME LIKE '_'", "NAME LIKE '%_%'"], 1, "ESCAPE로 지정한 # 뒤의 _는 와일드카드가 아니라 글자로 처리됩니다. '%_%'는 한 글자 이상이면 모두 찾습니다."],
+[2, "다음 SQL의 결과 행 수는?", "T 테이블의 C: 1, 2, NULL\nSELECT * FROM T WHERE C <> 1;", ["0", "1", "2", "3"], 1, "NULL <> 1은 Unknown이라 제외되고 2만 남습니다."],
+[2, "SUBSTR('DATABASE', 5, 3)의 결과는?", null, ["ABA", "BASE", "BAS", "ASE"], 2, "5번째 글자 B부터 3글자이므로 BAS입니다."],
+[2, "FLOOR(-3.2), CEIL(-3.2)의 결과는?", null, ["-3, -4", "-4, -4", "-3, -3", "-4, -3"], 3, "FLOOR는 작거나 같은 최대 정수라 -4, CEIL은 크거나 같은 최소 정수라 -3입니다."],
+[2, "Oracle에서 SYSDATE + 1/24/60 * 30의 의미는?", null, ["30일 뒤", "30분 뒤", "30시간 뒤", "30초 뒤"], 1, "1/24는 1시간, 1/24/60은 1분이므로 30을 곱하면 30분 뒤입니다."],
+[2, "날짜를 '2026-12-26 21:05'처럼 표시하는 형식은?", null, ["'YYYY-MM-DD HH:SS'", "'YYYY-MM-DD HH24:MM'", "'YYYY-MI-DD HH24:MM'", "'YYYY-MM-DD HH24:MI'"], 3, "월은 MM, 분은 MI입니다."],
+[2, "점수가 85일 때 결과는?", "CASE WHEN SCORE >= 70 THEN 'C'\n     WHEN SCORE >= 80 THEN 'B'\n     ELSE 'F' END", ["F", "C", "B", "NULL"], 1, "위에서부터 확인해 처음 참이 되는 >= 70에서 끝납니다."],
+[2, "SUM(A + B)와 SUM(A) + SUM(B)의 결과는?", "T(A, B): (10, 1), (20, NULL), (NULL, 3)", ["34, 34", "34, 11", "11, 34", "11, 11"], 2, "A + B는 11, NULL, NULL이라 합이 11입니다. 따로 더하면 30 + 4 = 34입니다."],
+[2, "부서별 인원이 2명 이상인 부서 수는?", "EMP의 DEPT: A, A, B, NULL, NULL\nSELECT DEPT, COUNT(*) FROM EMP\n GROUP BY DEPT HAVING COUNT(*) >= 2;", ["0", "1", "2", "3"], 2, "NULL도 하나의 그룹이므로 A(2명)와 NULL(2명)의 2개 그룹이 나옵니다."],
+[2, "두 번째로 나오는 행은?", "T(A, B): (1, 10), (2, 30), (1, 20)\nSELECT A, B FROM T ORDER BY A ASC, B DESC;", ["1, 20", "순서가 정해지지 않는다", "2, 30", "1, 10"], 3, "A가 1인 행끼리 B가 큰 순서이므로 (1,20), (1,10), (2,30)입니다."],
+[2, "INNER JOIN 결과의 행 수는?", "A의 ID: 1, 1, 2, NULL\nB의 ID: 1, 1, 3, NULL\nSELECT * FROM A JOIN B ON A.ID = B.ID;", ["1", "2", "4", "5"], 2, "1끼리 2 × 2 = 4행입니다. NULL은 서로 같다고 보지 않습니다."],
+[2, "FULL OUTER JOIN 결과의 행 수는?", "A의 ID: 1, 2, 3\nB의 ID: 2, 3, 4, 5", ["3", "4", "5", "7"], 2, "짝이 있는 2행(2, 3), 왼쪽만 1행(1), 오른쪽만 2행(4, 5)을 더해 5행입니다."],
+[2, "스칼라 서브쿼리가 두 행을 돌려주면?", null, ["오류가 난다", "첫 번째 행만 쓴다", "NULL이 된다", "행이 두 배로 늘어난다"], 0, "스칼라 서브쿼리는 한 행, 한 컬럼만 돌려줄 수 있습니다."],
+[2, "조건을 만족하는 A는 몇 개인가?", "T의 A: 1, 2, 3, 4, 5\nS의 B: 2, 4\nSELECT A FROM T WHERE A > ANY (SELECT B FROM S);", ["1", "3", "4", "5"], 1, "가장 작은 값 2보다 크면 되므로 3, 4, 5의 3개입니다. ALL이라면 5 하나입니다."],
+[2, "자기 부서 평균보다 급여가 높은 사원은 몇 명인가?", "EMP(DEPT, SAL): (A,100), (A,300), (B,200), (B,200)\nSELECT * FROM EMP E WHERE SAL >\n (SELECT AVG(SAL) FROM EMP WHERE DEPT = E.DEPT);", ["0", "1", "2", "3"], 1, "A의 평균 200보다 높은 300 한 명뿐입니다. B는 모두 평균과 같습니다."],
+[2, "뷰에 대한 설명으로 옳지 않은 것은?", null, ["뷰는 데이터를 별도로 저장한다", "뷰를 삭제해도 원본 테이블은 남는다", "복잡한 SQL을 단순하게 쓸 수 있다", "특정 컬럼을 숨길 수 있다"], 0, "일반 뷰는 정의(SELECT 문)만 저장하고 데이터는 저장하지 않습니다."],
+[2, "다음 SQL의 결과 행 수는?", "A의 X: 1, 1, 2, 3 / B의 X: 3, 4\nSELECT X FROM A MINUS SELECT X FROM B;", ["1", "2", "3", "4"], 1, "3을 빼면 1, 1, 2인데 MINUS는 중복도 없애므로 1, 2의 2행입니다."],
+[2, "GROUP BY ROLLUP(DEPT)에서 전체 합계 행의 GROUPING(DEPT) 값은?", null, ["부서 수", "1", "0", "NULL"], 1, "합계 행은 DEPT가 집계로 묶였으므로 1입니다."],
+[2, "마지막 행의 S 값은?", "T의 V: 10, 20, 30, 40\nSELECT SUM(V) OVER (ORDER BY V\n ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS S FROM T;", ["40", "70", "90", "100"], 1, "바로 앞 행과 현재 행만 더하므로 30 + 40 = 70입니다."],
+[2, "V가 10인 행의 L 값은?", "T의 V: 10, 20, 30\nSELECT V, LAST_VALUE(V) OVER (ORDER BY V) AS L FROM T;", ["10", "20", "30", "NULL"], 0, "기본 범위가 처음부터 현재 행까지라 첫 행에서는 10이 마지막 값입니다."],
+[2, "10행에 NTILE(3)을 적용하면 각 그룹의 행 수는?", null, ["3, 4, 3", "3, 3, 4", "5, 3, 2", "4, 3, 3"], 3, "남는 1행은 첫 번째 그룹이 가집니다."],
+[2, "TOP(2) WITH TIES의 결과 행 수는?", "SCORE: 100, 90, 90, 80\nSELECT TOP(2) WITH TIES SCORE FROM T ORDER BY SCORE DESC;", ["1", "2", "3", "4"], 2, "2번째 값 90과 동점인 행까지 포함해 100, 90, 90의 3행입니다."],
+[2, "순방향으로 전개할 때 C의 LEVEL은?", "A(관리자 없음) → B(관리자 A) → C(관리자 B)\nSTART WITH 관리자 IS NULL", ["0", "1", "2", "3"], 3, "루트 A가 1, B가 2, C가 3입니다."],
+[2, "결과 행 수는?", "EMP(ID, MGR): (1, NULL), (2, 1), (3, 1), (4, 2)\nSELECT E.ID, M.ID FROM EMP E JOIN EMP M ON E.MGR = M.ID;", ["2", "3", "4", "6"], 1, "MGR이 NULL인 1번은 짝이 없어 빠지고 2, 3, 4번의 3행이 남습니다."],
+[2, "월별 매출 행을 1월, 2월, 3월 컬럼으로 바꾸는 절은?", null, ["PIVOT", "ROLLUP", "UNPIVOT", "CONNECT BY"], 0, "행의 값을 컬럼으로 펼치는 것은 PIVOT입니다."],
+[2, "'^[0-9]{3}$'에 맞는 문자열은?", null, ["1234", "123", "12", "A123"], 1, "처음부터 끝까지 숫자 3자리인 문자열만 맞습니다."],
+[2, "REGEXP_REPLACE('010-1234-5678', '[^0-9]', '')의 결과는?", null, ["010-1234-5678", "--", "01012345678", "NULL"], 2, "숫자가 아닌 글자([^0-9])를 모두 없앱니다."],
+[2, "MERGE 문에서 대상 테이블에 같은 키가 없을 때 실행되는 절은?", null, ["ON DELETE CASCADE", "WHEN NOT MATCHED THEN INSERT", "USING", "WHEN MATCHED THEN UPDATE"], 1, "같은 키가 있으면 MATCHED(수정), 없으면 NOT MATCHED(추가)입니다."],
+[2, "부모 행을 삭제하면 자식 행도 함께 삭제되는 옵션은?", null, ["ON DELETE RESTRICT", "ON DELETE CASCADE", "ON DELETE SET NULL", "ON DELETE NO ACTION"], 1, "CASCADE는 삭제를 자식에게 이어서 적용합니다."],
+[2, "CTAS로 테이블을 복사할 때 함께 복사되는 제약조건은? (Oracle)", "CREATE TABLE T2 AS SELECT * FROM T1;", ["FOREIGN KEY", "PRIMARY KEY", "UNIQUE", "NOT NULL"], 3, "나머지 제약조건은 복사한 뒤 ALTER TABLE로 다시 만들어야 합니다."],
+[2, "최종으로 남는 값은?", "INSERT 1; SAVEPOINT A;\nINSERT 2; SAVEPOINT B;\nINSERT 3; ROLLBACK TO A;\nINSERT 4; COMMIT;", ["1, 4", "1, 2, 4", "1, 2, 3, 4", "4"], 0, "ROLLBACK TO A가 2와 3을 취소하고 이후의 4가 추가되어 커밋됩니다."],
+[2, "A가 B에게 WITH GRANT OPTION으로 권한을 주고 B가 C에게 다시 주었다. A가 B의 권한을 회수하면?", null, ["B와 C의 권한이 모두 회수된다", "B의 권한만 회수된다", "C의 권한만 회수된다", "아무 권한도 회수되지 않는다"], 0, "WITH GRANT OPTION으로 이어진 객체 권한은 연쇄적으로 회수됩니다."],
+[1, "데이터 모델링 단계 중 추상화 수준이 가장 높고 업무 중심으로 진행하는 단계는?", null, ["물리적 데이터 모델링", "논리적 데이터 모델링", "데이터베이스 구축", "개념적 데이터 모델링"], 3, "개념적 모델링은 전사적 관점에서 핵심 엔터티와 관계를 정하는 단계입니다."],
+[1, "엔터티로 정의하기에 가장 적절하지 않은 것은?", "병원에서 환자와 진료를 관리하는 시스템을 만든다", ["환자", "이 병원 한 곳의 이름", "진료", "의사"], 1, "병원이 한 곳뿐이면 인스턴스가 하나라 엔터티의 조건(2개 이상)을 채우지 못합니다."],
+[1, "다음 중 설계 속성은?", null, ["단가와 수량으로 계산한 금액", "상품명", "상품 단가", "상품 관리를 위해 새로 부여한 상품분류코드"], 3, "업무에 원래 없던 것을 관리 목적으로 만들었으므로 설계 속성입니다. 금액은 파생 속성입니다."],
+[1, "'주문상태는 접수, 배송, 완료만 가능하다'를 가장 잘 나타내는 개념은?", null, ["도메인", "인스턴스", "관계 차수", "외부 스키마"], 0, "속성이 가질 수 있는 값의 범위를 정한 것이 도메인입니다."],
+[1, "'한 고객은 여러 주문을 할 수 있고, 주문하지 않은 고객도 있다'에서 고객 쪽에서 본 주문 관계는?", null, ["1:M, 필수 관계", "1:1, 필수 관계", "1:M, 선택 관계", "M:N, 필수 관계"], 2, "여러 건이 가능하므로 1:M이고, 주문이 없어도 되므로 선택 관계입니다."],
+[1, "주식별자로 휴대전화 번호를 쓰지 않는 이유로 가장 적절한 것은?", "고객 테이블의 주식별자를 고르는 중이다", ["숫자로 되어 있기 때문이다", "NULL이 될 수 없기 때문이다", "번호가 바뀔 수 있어 불변성을 지키기 어렵다", "컬럼이 하나뿐이기 때문이다"], 2, "주식별자의 값은 한 번 정해지면 바뀌지 않아야 합니다."],
+[1, "다음 관계에 대한 설명으로 옳은 것은?", "주문(주문번호 PK)\n주문상세(주문번호 PK/FK, 순번 PK, 상품코드)", ["비식별 관계이며 점선으로 그린다", "주문 없이도 주문상세가 생길 수 있다", "식별 관계이며 IE 표기법에서 실선으로 그린다", "주문번호는 주문상세의 일반 속성이다"], 2, "부모의 PK(주문번호)가 자식 PK의 일부이므로 식별 관계입니다."],
+[1, "다음 테이블을 2정규형으로 만들 때 분리할 속성은?", "주문상세(주문번호, 상품코드, 수량, 상품명)\nPK = (주문번호, 상품코드)\n상품코드 → 상품명", ["수량", "분리할 속성이 없다", "상품명", "주문번호"], 2, "상품명은 PK의 일부인 상품코드만으로 정해지는 부분 함수 종속입니다."],
+[1, "정규화에 대한 설명으로 옳지 않은 것은?", null, ["정규화하면 항상 조회 성능이 좋아진다", "이상 현상을 막는다", "데이터 중복이 줄어든다", "조인이 늘어날 수 있다"], 0, "테이블이 나뉘어 조인이 늘어나면 조회가 느려질 수도 있습니다."],
+[1, "NULL에 대한 설명으로 옳은 것은?", null, ["공백 문자 한 칸과 같다", "숫자 0과 같다", "NULL = NULL의 결과는 TRUE이다", "아직 정해지지 않았거나 알 수 없는 값이다"], 3, "NULL은 0이나 공백과 다르고, NULL끼리 비교해도 Unknown입니다."],
+[2, "다음 SQL이 오류가 나는 이유는?", "SELECT SAL * 12 AS YSAL\n  FROM EMP\n WHERE YSAL > 5000;", ["WHERE가 SELECT보다 먼저 실행되어 별칭을 모른다", "별칭에는 숫자만 쓸 수 있다", "산술 연산은 SELECT에 쓸 수 없다", "AS를 쓰면 안 된다"], 0, "논리적 실행 순서는 FROM, WHERE, SELECT 순이라 WHERE에서는 SELECT 별칭을 쓸 수 없습니다."],
+[2, "다음 SQL의 결과 행 수는?", "T(A, B): (1,5), (1,15), (2,5), (2,15)\nSELECT * FROM T\n WHERE NOT A = 1 AND B > 10 OR B = 5;", ["1", "2", "3", "4"], 2, "((NOT A = 1) AND B > 10) OR B = 5로 묶입니다. (2,15), (1,5), (2,5)의 3행입니다."],
+[2, "다음 조건으로 찾을 수 있는 이름은?", "WHERE NAME LIKE '_A%'", ["BAT", "A", "CBA", "ABC"], 0, "두 번째 글자가 A인 이름만 찾습니다."],
+[2, "SAL BETWEEN 100 AND 200과 같은 조건은?", null, ["SAL >= 100 AND SAL <= 200", "SAL >= 100 AND SAL < 200", "SAL > 100 AND SAL < 200", "SAL IN (100, 200)"], 0, "BETWEEN은 양 끝 값을 모두 포함합니다."],
+[2, "다음 SQL의 결과 행 수는?", "T의 C: 1, 2, NULL\nSELECT * FROM T WHERE NOT (C = 1) OR C IS NULL;", ["0", "1", "2", "3"], 2, "2는 NOT (C = 1)로, NULL은 IS NULL로 나와 2행입니다."],
+[2, "결과가 순서대로 옳은 것은?", "COALESCE(NULL, NULL, 3, 4), NULLIF(5, 6)", ["NULL, 6", "4, 5", "3, 5", "3, NULL"], 2, "COALESCE는 처음 나오는 NULL이 아닌 값 3, NULLIF는 두 값이 다르므로 첫 번째 값 5입니다."],
+[2, "INSTR('BANANA', 'N')과 SUBSTR('BANANA', -3)의 결과는?", null, ["2, BAN", "5, ANA", "3, ANA", "3, NAN"], 2, "N은 3번째에 처음 나오고, -3은 뒤에서 3번째 글자부터 끝까지입니다."],
+[2, "ROUND(1254.56, -2)와 TRUNC(1254.56, 1)의 결과는?", null, ["1254, 1254.5", "1300, 1254.6", "1300, 1254.5", "1200, 1254.6"], 2, "-2는 백의 자리까지 남기는 반올림이라 1300, TRUNC는 소수 첫째 자리까지 남기고 버려 1254.5입니다."],
+[2, "Oracle에서 결과가 문자형인 것은?", null, ["TO_CHAR(SYSDATE, 'YYYY')", "LENGTH('ABC')", "TO_NUMBER('10') + 1", "SYSDATE - 1"], 0, "TO_CHAR는 문자로 바꿉니다. 나머지는 차례로 날짜, 숫자, 숫자입니다."],
+[2, "GRADE가 NULL일 때 결과는?", "CASE GRADE WHEN 'A' THEN 1\n           WHEN NULL THEN 2\n           ELSE 3 END", ["1", "2", "3", "NULL"], 2, "WHEN NULL은 GRADE = NULL로 비교하는 것이라 참이 되지 않고 ELSE로 갑니다."],
+[2, "다음 SQL의 결과는?", "T의 C: 10, 20, NULL, 30\nSELECT AVG(C), SUM(C) / COUNT(*) FROM T;", ["20, 15", "15, 15", "15, 20", "20, 20"], 0, "AVG는 NULL을 빼고 60 ÷ 3 = 20, COUNT(*)는 NULL 행도 세어 60 ÷ 4 = 15입니다."],
+[2, "조건에 맞는 행이 하나도 없을 때 결과는?", "SELECT COUNT(*), SUM(SAL)\n  FROM EMP WHERE 1 = 2;", ["결과 행이 없다", "0, NULL", "NULL, NULL", "0, 0"], 1, "GROUP BY 없는 집계는 항상 한 행을 돌려주며 COUNT는 0, SUM은 NULL입니다."],
+[2, "오류가 나는 SQL은?", null, ["SELECT DEPT, SAL FROM EMP GROUP BY DEPT", "SELECT DEPT, SUM(SAL) FROM EMP GROUP BY DEPT", "SELECT SUM(SAL) FROM EMP GROUP BY DEPT", "SELECT DEPT FROM EMP GROUP BY DEPT HAVING SUM(SAL) > 100"], 0, "SAL은 GROUP BY에 없고 집계 함수도 쓰지 않아 오류입니다."],
+[2, "'2026년에 입사한 사원만 대상으로, 평균 급여가 300 이상인 부서'를 구할 때 옳은 것은?", null, ["입사 연도는 WHERE, 평균 급여는 HAVING에 쓴다", "입사 연도는 HAVING, 평균 급여는 WHERE에 쓴다", "둘 다 WHERE에 쓴다", "둘 다 ORDER BY에 쓴다"], 0, "행 조건은 묶기 전에 WHERE로, 집계 결과 조건은 묶은 뒤 HAVING으로 거릅니다."],
+[2, "다음 SQL에서 첫 번째로 나오는 NAME은?", "T(NAME, SCORE): (가, 80), (나, 95), (다, 95)\nSELECT NAME, SCORE FROM T ORDER BY 2 DESC, 1 DESC;", ["실행할 때마다 다르다", "가", "나", "다"], 3, "2번째 컬럼 SCORE가 높은 순, 같으면 NAME의 역순이므로 다가 먼저입니다."],
+[2, "조인에 필요한 최소 조건 수는?", "테이블 4개를 카테시안 곱 없이 조인한다", ["4개", "2개", "6개", "3개"], 3, "N개 테이블을 연결하려면 최소 N-1개의 조인 조건이 필요합니다."],
+[2, "CROSS JOIN 결과의 행 수는?", "A는 4행, B는 5행", ["4", "5", "9", "20"], 3, "조건 없이 모든 조합을 만들므로 4 × 5 = 20행입니다."],
+[2, "다음 Oracle 조인과 같은 것은?", "SELECT * FROM A, B\n WHERE A.ID = B.ID(+);", ["A FULL OUTER JOIN B ON A.ID = B.ID", "A LEFT OUTER JOIN B ON A.ID = B.ID", "A INNER JOIN B ON A.ID = B.ID", "A RIGHT OUTER JOIN B ON A.ID = B.ID"], 1, "(+)가 붙은 B가 NULL로 채워지는 쪽이므로 A의 행이 모두 남습니다."],
+[2, "결과 행 수는?", "A의 ID: 1, 2, 3\nB(ID, ST): (1, 'Y'), (2, 'N')\nSELECT * FROM A LEFT JOIN B\n  ON A.ID = B.ID AND B.ST = 'Y';", ["1", "2", "3", "4"], 2, "ON 절의 조건은 짝을 정할 뿐 왼쪽 행을 없애지 않아 3행이 모두 남습니다."],
+[2, "NATURAL JOIN에 대한 설명으로 옳은 것은?", null, ["조인 컬럼에 테이블 별칭을 꼭 붙여야 한다", "이름이 같은 컬럼이 여러 개면 첫 번째만 쓴다", "조인 조건을 ON 절에 따로 써야 한다", "두 테이블에서 이름이 같은 모든 컬럼으로 등가 조인한다"], 3, "NATURAL JOIN은 이름이 같은 컬럼을 모두 조인 조건으로 쓰며 ON 절을 쓰지 않습니다."],
+[2, "오류가 날 수 있는 SQL은?", "부서 테이블 DEPT에는 LOC가 '서울'인 부서가 3개 있다", ["SELECT * FROM EMP WHERE DEPTNO IN (SELECT DEPTNO FROM DEPT WHERE LOC = '서울')", "SELECT * FROM EMP WHERE DEPTNO = ANY (SELECT DEPTNO FROM DEPT WHERE LOC = '서울')", "SELECT * FROM EMP E WHERE EXISTS (SELECT 1 FROM DEPT D WHERE D.DEPTNO = E.DEPTNO AND D.LOC = '서울')", "SELECT * FROM EMP WHERE DEPTNO = (SELECT DEPTNO FROM DEPT WHERE LOC = '서울')"], 3, "서브쿼리가 3행을 돌려주는데 단일행 연산자 = 를 써서 오류가 납니다."],
+[2, "결과 행 수는?", "T의 A: 1, 2, 3\nS의 B: 1, NULL\nSELECT * FROM T WHERE A IN (SELECT B FROM S);", ["0", "1", "2", "3"], 1, "IN은 일치하는 값이 있으면 참이므로 1이 나옵니다. NULL 때문에 0건이 되는 것은 NOT IN입니다."],
+[2, "NOT EXISTS의 결과로 나오는 고객은?", "CUST: 1, 2, 3 / ORD의 고객번호: 1, 1, 3, NULL\nSELECT ID FROM CUST C WHERE NOT EXISTS\n (SELECT 1 FROM ORD O WHERE O.CID = C.ID);", ["없음", "2, NULL", "1, 3", "2"], 3, "NOT EXISTS는 NULL이 있어도 짝이 없는 행을 정상적으로 찾습니다."],
+[2, "FROM 절에 쓴 서브쿼리를 부르는 이름은?", null, ["중첩 서브쿼리", "스칼라 서브쿼리", "구체화 뷰", "인라인 뷰"], 3, "인라인 뷰는 SQL이 실행되는 동안만 존재하는 임시 뷰처럼 동작합니다."],
+[2, "결과 행 수는?", "A의 X: 1, 2, 2 / B의 X: 2, 3\nSELECT X FROM A UNION ALL SELECT X FROM B;", ["2", "3", "4", "5"], 3, "UNION ALL은 중복을 없애지 않으므로 3 + 2 = 5행입니다."],
+[2, "집합 연산자에 대한 설명으로 옳지 않은 것은?", null, ["ORDER BY는 각 SELECT 문마다 쓸 수 있다", "UNION은 중복 행을 없앤다", "대응하는 컬럼의 데이터 타입이 호환되어야 한다", "두 SELECT의 컬럼 수가 같아야 한다"], 0, "ORDER BY는 전체 문장의 맨 끝에 한 번만 씁니다."],
+[2, "결과 행 수는?", "EMP(DEPT, JOB): (A, X), (A, Y), (B, X)\nSELECT DEPT, JOB, COUNT(*) FROM EMP\n GROUP BY ROLLUP(DEPT, JOB);", ["3", "4", "6", "8"], 2, "(DEPT, JOB) 3행, DEPT 소계 2행, 전체 1행으로 6행입니다."],
+[2, "GROUP BY CUBE(A, B)와 결과가 같은 것은?", null, ["GROUP BY GROUPING SETS((A, B), A, B, ())", "GROUP BY GROUPING SETS(A, B)", "GROUP BY A, B", "GROUP BY ROLLUP(A, B)"], 0, "CUBE는 가능한 모든 조합과 전체 합계를 만듭니다."],
+[2, "다음 SQL의 결과에서 합계 행의 첫 컬럼은?", "SELECT CASE WHEN GROUPING(DEPT) = 1 THEN '합계'\n            ELSE DEPT END, SUM(SAL)\n  FROM EMP GROUP BY ROLLUP(DEPT);", ["1", "합계", "DEPT", "NULL"], 1, "합계 행에서 GROUPING(DEPT)이 1이므로 '합계'가 표시됩니다."],
+[2, "점수가 90, 90, 80, 70일 때 80점의 RANK와 DENSE_RANK는?", null, ["3, 2", "3, 3", "2, 3", "2, 2"], 0, "RANK는 동점 인원만큼 건너뛰어 3, DENSE_RANK는 이어서 2입니다."],
+[2, "윈도우 함수에 대한 설명으로 옳은 것은?", null, ["GROUP BY처럼 그룹당 한 행만 남는다", "PARTITION BY를 써도 결과 행 수는 줄지 않는다", "WHERE 절에 직접 쓸 수 있다", "ORDER BY 없이 RANK를 쓸 수 있다"], 1, "윈도우 함수는 행을 유지한 채 계산 결과를 붙입니다. RANK에는 ORDER BY가 필요합니다."],
+[2, "B 파티션의 두 번째 행(V = 40)의 S 값은?", "T(G, V): (A,10), (A,20), (B,30), (B,40)\nSUM(V) OVER (PARTITION BY G ORDER BY V) AS S", ["30", "40", "70", "100"], 2, "파티션이 바뀌면 누적이 처음부터 다시 시작되어 30 + 40 = 70입니다."],
+[2, "결과가 순서대로 옳은 것은?", "T의 V: 10, 20, 30\nSELECT LEAD(V, 1, 0) OVER (ORDER BY V) FROM T;", ["20, 30, NULL", "10, 20, 30", "20, 30, 0", "0, 10, 20"], 2, "LEAD는 다음 행의 값을 가져오고, 다음 행이 없으면 세 번째 인수 0을 씁니다."],
+[2, "급여가 높은 3명을 올바르게 구하는 Oracle SQL은?", null, ["SELECT * FROM EMP WHERE ROWNUM = 3 ORDER BY SAL DESC", "SELECT * FROM (SELECT * FROM EMP ORDER BY SAL DESC) WHERE ROWNUM <= 3", "SELECT * FROM EMP WHERE ROWNUM <= 3 ORDER BY SAL DESC", "SELECT TOP(3) * FROM EMP ORDER BY SAL DESC"], 1, "ROWNUM은 ORDER BY보다 먼저 붙으므로 인라인 뷰에서 먼저 정렬해야 합니다. TOP은 SQL Server 문법입니다."],
+[2, "역방향(아래에서 위로) 전개가 되는 조건은?", "EMPNO: 사원번호, MGR: 관리자의 사원번호", ["CONNECT BY MGR = PRIOR EMPNO", "CONNECT BY PRIOR EMPNO = MGR", "START WITH MGR IS NULL", "CONNECT BY PRIOR MGR = EMPNO"], 3, "이전 행의 MGR이 현재 행의 EMPNO와 같으면 부하에서 관리자로 올라갑니다."],
+[2, "같은 부모를 둔 행끼리만 정렬하면서 계층 구조를 유지하는 것은?", null, ["CONNECT_BY_ROOT", "ORDER SIBLINGS BY", "GROUP BY LEVEL", "ORDER BY LEVEL"], 1, "일반 ORDER BY를 쓰면 계층 순서가 흐트러집니다."],
+[2, "'ab', 'aab', 'b' 중 정규식 '^a+b$'에 맞는 것은?", null, ["ab, aab, b", "ab, aab", "aab", "b"], 1, "+는 한 번 이상이므로 a가 없는 b는 맞지 않습니다."],
+[2, "CHECK (AGE >= 0) 제약이 있는 컬럼에 넣을 수 없는 값은?", null, ["-1", "0", "100", "NULL"], 0, "-1은 조건이 FALSE라 막힙니다. NULL은 Unknown이라 통과합니다."],
+[2, "DCL에 해당하는 것끼리 묶은 것은?", null, ["CREATE, ALTER", "GRANT, REVOKE", "INSERT, MERGE", "COMMIT, ROLLBACK"], 1, "권한을 주고 회수하는 명령이 DCL입니다. 나머지는 차례로 TCL, DDL, DML입니다."],
+[2, "최종 결과 행 수는?", "(T는 빈 테이블, 자동 커밋 꺼짐)\nINSERT INTO T VALUES (1);\nCOMMIT;\nINSERT INTO T VALUES (2);\nDELETE FROM T WHERE C = 1;\nROLLBACK;", ["0", "1", "2", "오류"], 1, "ROLLBACK은 마지막 COMMIT 이후를 모두 취소하므로 1만 남습니다."],
+[1, "테이블에 인덱스를 추가해도 응용 프로그램을 고치지 않아도 되는 성질은?", null, ["참조 무결성", "트랜잭션 고립성", "물리적 독립성", "논리적 독립성"], 2, "내부 스키마가 바뀌어도 개념 스키마에 영향을 주지 않는 것이 물리적 독립성입니다."],
+[1, "발생 시점에 따른 분류에서 '고객, 상품, 부서'가 속하는 것은?", null, ["행위 엔터티", "사건 엔터티", "기본 엔터티", "중심 엔터티"], 2, "다른 엔터티의 도움 없이 스스로 생기는 엔터티입니다. 사건 엔터티는 유무형 기준의 분류입니다."],
+[1, "한 고객이 취미를 여러 개 가질 때 가장 알맞은 설계는?", "고객(고객번호, 이름, 취미)", ["취미 컬럼에 쉼표로 이어서 저장한다", "취미를 별도 엔터티로 분리한다", "고객 행을 취미 수만큼 복사한다", "취미1, 취미2, 취미3 컬럼을 만든다"], 1, "한 속성은 한 값만 가져야 하므로 다중값 속성은 별도 엔터티로 분리합니다."],
+[1, "ERD의 관계에 대한 설명으로 옳은 것은?", null, ["관계에는 이름을 붙일 수 없다", "행위에 의한 관계는 점선으로만 그린다", "관계는 반드시 세 엔터티 사이에만 있다", "존재에 의한 관계와 행위에 의한 관계를 표기법으로 구분하지 않는다"], 3, "ERD는 둘을 같은 방식으로 표기합니다. UML 클래스 다이어그램은 연관과 의존으로 구분합니다."],
+[1, "다른 엔터티의 식별자를 받아와 만든 식별자는?", null, ["단일식별자", "내부식별자", "외부식별자", "인조식별자"], 2, "스스로 만들어졌으면 내부식별자, 관계를 통해 받아왔으면 외부식별자입니다."],
+[1, "사원 엔터티의 주식별자가 사번일 때 주민등록번호의 역할은?", "주민등록번호는 모든 사원에게 있고 서로 다르다", ["보조식별자", "외부식별자", "복합식별자", "파생 속성"], 0, "유일하지만 대표로 뽑히지 않았으므로 보조식별자입니다."],
+[1, "다음 테이블을 3정규형으로 만드는 방법은?", "사원(사번 PK, 이름, 직급코드, 직급명)\n직급코드 → 직급명", ["사번과 이름을 합쳐 PK로 만든다", "직급코드를 삭제한다", "직급(직급코드, 직급명) 테이블을 분리한다", "직급명을 사번보다 앞에 둔다"], 2, "사번 → 직급코드 → 직급명의 이행 종속을 분리해야 합니다."],
+[1, "커밋된 데이터는 시스템 장애가 나도 사라지지 않아야 한다는 특성은?", null, ["고립성", "원자성", "일관성", "지속성"], 3, "Durability, 즉 지속성(영속성)입니다."],
+[1, "인조식별자를 쓰는 이유로 가장 적절한 것은?", "PK가 (주문자, 주문일시, 상품, 배송지, 순번)처럼 길다", ["업무적 의미를 PK에 담으려고", "PK를 단순하게 만들어 참조와 조인을 쉽게 하려고", "정규화를 생략하려고", "중복 데이터를 자동으로 막으려고"], 1, "PK가 단순해지는 것이 장점입니다. 대신 업무상 중복은 따로 막아야 합니다."],
+[1, "한 부서가 상위 부서를 가질 수 있는 구조를 하나의 테이블로 표현한 것은?", null, ["부서(부서코드 PK, 부서명)와 사원(사번 PK)", "부서(부서코드 PK, 부서명, 상위부서코드 FK)", "부서(부서명 PK)", "부서(부서코드 PK, 사번 FK)"], 1, "상위부서코드가 같은 테이블의 부서코드를 참조하는 자기 참조 관계입니다."],
+[2, "다음 SQL의 결과로 옳은 것은? (Oracle)", "SELECT 'SQL' || NULL || 'D' FROM DUAL;", ["SQLD", "SQL", "오류", "NULL"], 0, "Oracle의 || 연산은 NULL을 빈 문자열처럼 다룹니다. SQL Server의 +는 NULL이 됩니다."],
+[2, "오류가 나는 SQL은? (Oracle)", null, ["SELECT SAL AS \"월 급여\" FROM EMP", "SELECT SAL AS 급여 FROM EMP", "SELECT SAL 급여 FROM EMP", "SELECT SAL AS 월 급여 FROM EMP"], 3, "별칭에 공백이 있으면 큰따옴표로 감싸야 합니다."],
+[2, "다음 조건과 같은 의미는?", "WHERE NOT (A = 1 OR B = 2)", ["A <> 1 OR B <> 2", "A <> 1 AND B <> 2", "A = 1 AND B = 2", "NOT A = 1 OR B = 2"], 1, "NOT을 괄호 안에 적용하면 OR가 AND로 바뀝니다."],
+[2, "결과 행 수는?", "T의 C: 'A', 'AB', 'ABC', 'BA'\nSELECT * FROM T WHERE C LIKE 'A%';", ["1", "2", "3", "4"], 2, "%는 0글자도 허용하므로 'A'도 포함되어 3행입니다."],
+[2, "BONUS가 NULL인 행에서 결과는?", "NVL2(BONUS, 'Y', 'N')", ["Y", "N", "오류", "NULL"], 1, "NVL2는 첫 값이 NULL이면 세 번째 값을 돌려줍니다."],
+[2, "항상 결과가 0건인 SQL은?", null, ["SELECT * FROM EMP WHERE NVL(COMM, 0) = 0", "SELECT * FROM EMP WHERE COMM IS NULL", "SELECT * FROM EMP WHERE COMM = NULL", "SELECT * FROM EMP WHERE COMM IS NOT NULL"], 2, "NULL과의 = 비교는 항상 Unknown이라 어떤 행도 나오지 않습니다."],
+[2, "LPAD('25', 5, '*')의 결과는?", null, ["*****25", "***25", "25***", "00025"], 1, "전체 길이가 5가 되도록 왼쪽을 *로 채웁니다."],
+[2, "MOD(17, 5)와 TRUNC(17 / 5)의 결과는?", null, ["3.4, 3", "2, 4", "2, 3", "3, 2"], 2, "17을 5로 나누면 몫은 3, 나머지는 2입니다."],
+[2, "Oracle에서 날짜끼리 뺀 결과의 의미는?", "DATE '2026-03-10' - DATE '2026-03-01'", ["0.3 (개월 수)", "9일 뒤의 날짜", "9 (일수)", "오류"], 2, "날짜에서 날짜를 빼면 두 날짜 사이의 일수가 숫자로 나옵니다."],
+[2, "DECODE(DEPT, 10, 'A', 20, 'B')에서 DEPT가 30이면?", null, ["NULL", "A", "B", "오류"], 0, "맞는 값이 없고 기본값도 쓰지 않았으므로 NULL입니다."],
+[2, "다음 SQL의 결과는?", "T의 C: 1, 1, 2, NULL\nSELECT COUNT(*), COUNT(C), COUNT(DISTINCT C) FROM T;", ["4, 4, 3", "4, 3, 3", "4, 3, 2", "3, 3, 2"], 2, "전체 4행, NULL을 빼면 3개, 서로 다른 값은 1과 2의 2개입니다."],
+[2, "결과로 나오는 DEPT는?", "EMP(DEPT, SAL): (A,100), (A,200), (B,400), (C,150), (C,100)\nSELECT DEPT FROM EMP WHERE SAL >= 150\n GROUP BY DEPT HAVING COUNT(*) = 1;", ["B", "A, C", "없음", "A, B, C"], 3, "WHERE로 먼저 거르면 A는 200, B는 400, C는 150이 한 건씩 남아 세 부서가 모두 나옵니다."],
+[2, "GROUP BY에 대한 설명으로 옳은 것은?", null, ["WHERE보다 먼저 실행된다", "NULL 값을 가진 행들도 하나의 그룹으로 묶인다", "집계 함수가 없으면 오류가 난다", "GROUP BY에는 SELECT의 별칭만 쓸 수 있다"], 1, "NULL은 NULL끼리 한 그룹이 됩니다. 집계 함수 없이 써도 DISTINCT처럼 동작합니다."],
+[2, "Oracle에서 다음 SQL의 첫 번째 행은?", "T의 C: 5, NULL, 9\nSELECT C FROM T ORDER BY C DESC;", ["5", "순서가 정해지지 않는다", "NULL", "9"], 2, "Oracle은 NULL을 가장 큰 값으로 보므로 내림차순에서 맨 앞에 나옵니다."],
+[2, "급여 등급을 구하는 다음 조인의 종류는?", "SELECT E.NAME, G.GRADE FROM EMP E JOIN SALGRADE G\n  ON E.SAL BETWEEN G.LOSAL AND G.HISAL;", ["셀프 조인", "비등가 조인", "CROSS JOIN", "등가 조인"], 1, "= 가 아닌 범위 조건으로 연결하므로 비등가 조인입니다."],
+[2, "결과 행 수는?", "A의 ID: 1, 2, 2 / B의 ID: 2, 2, 3\nSELECT * FROM A LEFT JOIN B ON A.ID = B.ID;", ["3", "4", "5", "6"], 2, "1은 짝이 없어 1행, 2는 2 × 2 = 4행으로 모두 5행입니다."],
+[2, "주문이 한 번도 없는 고객을 구하는 SQL은?", null, ["SELECT C.ID FROM CUST C LEFT JOIN ORD O ON C.ID = O.CID WHERE O.CID IS NULL", "SELECT C.ID FROM CUST C CROSS JOIN ORD O", "SELECT C.ID FROM CUST C JOIN ORD O ON C.ID = O.CID WHERE O.CID IS NULL", "SELECT C.ID FROM CUST C LEFT JOIN ORD O ON C.ID = O.CID AND O.CID IS NULL"], 0, "LEFT JOIN 뒤 오른쪽이 NULL인 행만 남기면 짝이 없는 고객입니다. ON 절에 IS NULL을 쓰면 모든 고객이 나옵니다."],
+[2, "결과 행 수는?", "A의 ID: 1, 2, 3\nB(ID, ST): (1, 'Y'), (2, 'N')\nSELECT * FROM A LEFT JOIN B ON A.ID = B.ID\n WHERE B.ST = 'Y';", ["0", "1", "2", "3"], 1, "WHERE의 오른쪽 테이블 조건이 NULL 행까지 걸러 1행만 남습니다."],
+[2, "사원 이름과 관리자 이름을 함께 보되 관리자가 없는 사원도 나오게 하려면?", "EMP(EMPNO, ENAME, MGR)", ["EMP E LEFT JOIN EMP M ON E.EMPNO = M.EMPNO", "EMP E CROSS JOIN EMP M", "EMP E LEFT JOIN EMP M ON E.MGR = M.EMPNO", "EMP E JOIN EMP M ON E.MGR = M.EMPNO"], 2, "사원의 MGR과 관리자의 EMPNO를 연결하고, 짝이 없어도 남도록 LEFT JOIN을 씁니다."],
+[2, "스칼라 서브쿼리에 대한 설명으로 옳은 것은?", null, ["조건에 맞는 값이 없으면 NULL을 돌려준다", "여러 컬럼을 돌려줄 수 있다", "FROM 절에만 쓸 수 있다", "여러 행을 돌려줘도 된다"], 0, "한 행, 한 컬럼만 돌려주며 결과가 없으면 NULL입니다."],
+[2, "조건을 만족하는 A의 값은?", "T의 A: 10, 20, 30, 40\nS의 B: 15, 30\nSELECT A FROM T WHERE A > ALL (SELECT B FROM S);", ["10", "40", "30, 40", "20, 30, 40"], 1, "가장 큰 값 30보다 커야 하므로 40뿐입니다."],
+[2, "결과 행 수는?", "T의 A: 1, 2, 3\nS의 B: 1, NULL\nSELECT * FROM T WHERE A NOT IN\n (SELECT B FROM S WHERE B IS NOT NULL);", ["0", "1", "2", "3"], 2, "서브쿼리에서 NULL을 먼저 뺐으므로 정상적으로 2와 3이 나옵니다."],
+[2, "결과 행 수는?", "A의 X: 1, 1, 2 / B의 X: 1, 2, 2, 3\nSELECT X FROM A INTERSECT SELECT X FROM B;", ["1", "2", "3", "4"], 1, "공통 값은 1과 2이고 중복을 없애 2행입니다."],
+[2, "결과 행 수는?", "A의 X: 1, 1, 2 / B의 X: 2, 3\nC의 X: 3, 3\nSELECT X FROM A UNION SELECT X FROM B\nUNION ALL SELECT X FROM C;", ["3", "4", "5", "7"], 2, "위에서부터 처리합니다. A UNION B는 1, 2, 3의 3행이고, 여기에 C의 2행을 그대로 더해 5행입니다."],
+[2, "ROLLUP(A, B, C)가 만드는 집계 단위의 수는?", "예: ROLLUP(A, B)는 (A,B), (A), 전체의 3가지", ["3", "4", "6", "8"], 1, "컬럼이 n개면 n + 1가지입니다. CUBE라면 2의 3제곱인 8가지입니다."],
+[2, "결과 행 수는?", "EMP(DEPT, JOB): (A, X), (A, Y), (B, X)\nSELECT DEPT, JOB, COUNT(*) FROM EMP\n GROUP BY GROUPING SETS(DEPT, JOB);", ["3", "4", "5", "7"], 1, "부서별 2행(A, B)과 직무별 2행(X, Y)으로 4행입니다."],
+[2, "UNPIVOT에 대한 설명으로 옳은 것은?", null, ["반드시 집계 함수가 필요하다", "중복 행을 제거한다", "행을 컬럼으로 바꾼다", "여러 컬럼을 행으로 바꾼다"], 3, "1월, 2월, 3월 컬럼을 월과 값의 행으로 내리는 것이 UNPIVOT입니다."],
+[2, "SUM 결과가 모든 행에서 같은 것은?", "T의 V: 10, 20, 30 (값이 서로 다름)", ["SUM(V) OVER (ORDER BY V)", "SUM(V) OVER (ORDER BY V DESC)", "SUM(V) OVER (PARTITION BY V)", "SUM(V) OVER ()"], 3, "OVER ()는 전체를 한 범위로 보아 모든 행에 60을 보여 줍니다."],
+[2, "V가 20인 두 행의 S 값은?", "T의 V: 10, 20, 20, 30\nSUM(V) OVER (ORDER BY V) AS S", ["50, 80", "50, 50", "20, 20", "30, 50"], 1, "기본 범위가 RANGE라 값이 같은 행을 함께 더합니다. 10 + 20 + 20 = 50입니다."],
+[2, "모든 행에서 부서의 최고 급여를 보여 주는 식은?", "DEPT별로 SAL이 큰 순서로 정렬한다", ["LAG(SAL) OVER (PARTITION BY DEPT ORDER BY SAL DESC)", "FIRST_VALUE(SAL) OVER (PARTITION BY DEPT ORDER BY SAL)", "LAST_VALUE(SAL) OVER (PARTITION BY DEPT ORDER BY SAL)", "FIRST_VALUE(SAL) OVER (PARTITION BY DEPT ORDER BY SAL DESC)"], 3, "내림차순의 첫 값이 최고 급여입니다. LAST_VALUE는 기본 범위 때문에 현재 행의 값이 나옵니다."],
+[2, "V가 30인 행의 결과는?", "T의 V: 10, 30, 60\nSELECT V, RATIO_TO_REPORT(V) OVER () FROM T;", ["0.5", "3", "30", "0.3"], 3, "30 ÷ (10 + 30 + 60) = 0.3입니다."],
+[2, "결과로 나오는 SCORE는?", "T의 SCORE: 95, 90, 85, 80\nSELECT SCORE FROM T ORDER BY SCORE DESC\nOFFSET 1 ROWS FETCH NEXT 2 ROWS ONLY;", ["85, 80", "90", "90, 85", "95, 90"], 2, "한 행을 건너뛴 다음 두 행을 가져옵니다."],
+[2, "결과 행 수는?", "EMP(ID, MGR): (1, NULL), (2, 1), (3, 1), (4, 2)\nSELECT ID FROM EMP\n START WITH ID = 2 CONNECT BY PRIOR ID = MGR;", ["1", "2", "3", "4"], 1, "2에서 시작해 아래로 내려가면 2와 4의 2행입니다."],
+[2, "PRIOR에 대한 설명으로 옳은 것은?", null, ["정렬 순서를 정한다", "항상 루트 행의 값을 가리킨다", "중복 행을 없앤다", "이전 단계에서 읽은 행의 값을 가리킨다"], 3, "PRIOR는 바로 앞 단계, 즉 직전에 읽은 행의 컬럼을 뜻합니다. 루트는 CONNECT_BY_ROOT입니다."],
+[2, "REGEXP_SUBSTR('AB12CD345', '[0-9]+', 1, 2)의 결과는?", null, ["2", "12", "CD", "345"], 3, "숫자가 이어진 부분을 처음부터 찾아 두 번째인 345를 꺼냅니다."],
+[2, "WHERE 없이 실행한 UPDATE의 결과는?", "UPDATE EMP SET SAL = 0;", ["첫 번째 행만 바뀐다", "모든 행의 SAL이 0이 된다", "아무 행도 바뀌지 않는다", "오류가 난다"], 1, "조건이 없으면 테이블의 모든 행이 대상입니다."],
+[2, "DELETE와 TRUNCATE의 비교로 옳은 것은? (Oracle)", null, ["DELETE는 WHERE를 쓸 수 있고 TRUNCATE는 쓸 수 없다", "DELETE는 테이블 구조도 없앤다", "둘 다 DML이다", "TRUNCATE는 ROLLBACK으로 되돌릴 수 있다"], 0, "TRUNCATE는 모든 행을 지우는 DDL이며 조건을 쓸 수 없고 되돌릴 수 없습니다."],
+[2, "Oracle에서 EMP의 NAME 컬럼 길이를 VARCHAR2(50)으로 바꾸는 SQL은?", null, ["ALTER TABLE EMP MODIFY (NAME VARCHAR2(50))", "ALTER TABLE EMP ADD (NAME VARCHAR2(50))", "UPDATE EMP SET NAME = VARCHAR2(50)", "ALTER TABLE EMP ALTER COLUMN NAME VARCHAR2(50)"], 0, "Oracle은 MODIFY, SQL Server는 ALTER COLUMN을 씁니다."],
+[2, "제약조건에 대한 설명으로 옳지 않은 것은?", null, ["UNIQUE는 한 테이블에 여러 개 만들 수 있다", "한 테이블에 PRIMARY KEY를 두 개 만들 수 있다", "FOREIGN KEY 컬럼은 NULL을 가질 수 있다", "PRIMARY KEY는 여러 컬럼으로 만들 수 있다"], 1, "PRIMARY KEY는 테이블에 하나만 만들 수 있습니다. 대신 여러 컬럼을 묶을 수 있습니다."],
+[2, "USER1에게 EMP 테이블의 조회 권한을 주는 SQL은?", null, ["REVOKE SELECT ON EMP FROM USER1", "GRANT SELECT TO USER1 FROM EMP", "GRANT SELECT ON EMP TO USER1", "COMMIT SELECT ON EMP TO USER1"], 2, "GRANT 권한 ON 객체 TO 사용자 순서로 씁니다."]
 ];
 // 카드별 한 줄 도움말 (CARDS와 같은 순서)
 const NOTES=[
@@ -400,10 +588,86 @@ const NOTES=[
 "ROWNUM 조건이 인라인 뷰 바로 바깥에 있어야 멈출 수 있다. BETWEEN으로 한 번에 자르면 끝까지 읽는다.",
 "Oracle에서 일반 SELECT는 행 Lock을 걸지 않아 변경 작업과 서로 막지 않는다.",
 "Dirty는 커밋 전 값을 읽음, Non-Repeatable은 다시 읽으니 값이 바뀜, Phantom은 다시 읽으니 없던 행이 생김.",
-"오래 도는 쿼리에 필요한 Undo가 덮어써지면 ORA-01555 (Snapshot too old)가 난다."
+"오래 도는 쿼리에 필요한 Undo가 덮어써지면 ORA-01555 (Snapshot too old)가 난다.",
+"정규화하면 테이블이 늘어 조회할 때 조인이 많아질 수 있다. 입력, 수정, 삭제는 대체로 유리해진다.",
+"먼저 PK를 찾고, 일반 속성이 무엇으로 정해지는지 화살표를 그려 보면 정규형 문제가 풀린다.",
+"NULL이 될 수 있는 컬럼끼리 더할 때는 NVL로 바꾼 뒤 계산해야 합계가 사라지지 않는다.",
+"최상위 인스턴스는 부모가 없으므로 상위 키 컬럼은 NULL을 허용해야 한다.",
+"정규화로 나눈 테이블을 조회할 때 다시 붙이는 것이 조인. ERD의 관계선이 조인 조건이 된다.",
+"ERD에서 주문에 주문상세가 필수라면, 주문만 먼저 커밋하면 안 된다.",
+"차수(degree)는 컬럼 수, 카디널리티는 행 수. SQL은 결과만 선언하는 비절차적 언어다.",
+"DISTINCT는 바로 뒤 컬럼만이 아니라 SELECT에 쓴 컬럼 조합 전체의 중복을 없앤다.",
+"WHERE에 OR와 AND가 같이 나오면 먼저 괄호를 쳐 보자.",
+"'A_'는 A로 시작하는 두 글자, 'A%'는 A 하나만 있어도 찾는다.",
+"WHERE는 TRUE인 행만 돌려준다. Unknown은 버려진다.",
+"SUBSTR의 시작 위치는 1부터. 음수면 뒤에서부터 센다: SUBSTR('SQLD', -2)는 'LD'.",
+"음수에 주의. CEIL(-1.5)는 -1, FLOOR(-1.5)는 -2. ROUND(1256, -2)는 1300.",
+"1/24/60은 1분. SQL Server는 GETDATE(), DATEADD, DATEDIFF를 쓴다.",
+"형식에서 MM은 월, MI는 분. TO_CHAR(날짜, 'HH24:MM')은 분 자리에 월이 나오는 실수.",
+"DECODE는 NULL과 NULL을 같다고 본다. CASE 컬럼 WHEN NULL은 절대 참이 되지 않는다.",
+"대상 행이 0건이면 COUNT는 0, SUM과 MAX는 NULL.",
+"GROUP BY 없이 HAVING만 쓰면 전체를 한 그룹으로 본다.",
+"DISTINCT나 GROUP BY를 쓴 경우에는 SELECT나 GROUP BY에 있는 것으로만 정렬할 수 있다.",
+"1:M으로 조인하면 결과 행은 M쪽을 따라 늘어난다. NULL끼리는 = 로 조인되지 않는다.",
+"A.ID = B.ID(+)는 A LEFT OUTER JOIN B와 같다.",
+"스칼라 서브쿼리는 결과가 없으면 NULL, 두 행 이상이면 오류.",
+"서브쿼리 결과가 여러 행인데 = 를 쓰면 오류. = ANY는 IN과 같다.",
+"EXISTS 안의 SELECT 목록은 아무거나 써도 된다. SELECT 1, SELECT 'X' 모두 같다.",
+"뷰를 조회하면 저장된 SELECT 문이 실행된다. 뷰를 지워도 원본 데이터는 그대로다.",
+"두 SELECT의 컬럼 수와 데이터 타입이 맞아야 한다. MINUS는 Oracle, EXCEPT는 SQL Server.",
+"원래 데이터의 NULL과 소계 행의 NULL을 구별하기 위해 쓴다.",
+"GROUP BY는 행이 줄고 윈도우 함수는 행이 그대로. WHERE에는 윈도우 함수를 쓸 수 없다.",
+"LAST_VALUE의 기본 범위 함정이 자주 나온다.",
+"NTILE에서 나누어떨어지지 않으면 앞 그룹부터 한 행씩 더 가진다. 10행을 NTILE(4)면 3, 3, 2, 2.",
+"FETCH FIRST 앞에 OFFSET n ROWS를 쓰면 n행을 건너뛴다.",
+"CONNECT BY에 쓴 조건은 가지를 치고, WHERE 조건은 다 펼친 뒤 행만 거른다.",
+"관리자가 없는 사원까지 보려면 LEFT JOIN. 별칭은 반드시 필요하다.",
+"PIVOT에 쓰지 않은 나머지 컬럼은 자동으로 GROUP BY 된다. UNPIVOT은 기본으로 NULL 행을 뺀다.",
+"대괄호 안의 ^는 '아닌'이라는 뜻이고 밖의 ^는 '시작'이라는 뜻이다.",
+"REGEXP_SUBSTR(문자열, 패턴, 시작위치, n번째). 맞는 것이 없으면 NULL.",
+"WHERE를 빼면 모든 행이 바뀌거나 지워진다. 컬럼 목록을 생략하면 모든 컬럼 값을 순서대로 넣어야 한다.",
+"CHECK는 결과가 FALSE일 때만 막는다. NULL이면 Unknown이라 통과한다.",
+"CTAS로 복사하면 NOT NULL만 따라오고 PK, UNIQUE 같은 제약조건은 복사되지 않는다. SQL Server는 ALTER COLUMN을 쓴다.",
+"커밋 전에는 내 세션에만 바뀐 값이 보이고 다른 세션은 예전 값을 본다. ROLLBACK TO는 트랜잭션을 끝내지 않는다.",
+"회수할 때 GRANT OPTION은 이어서 준 권한까지 함께 회수되고, ADMIN OPTION은 남는다."
 ];
 // 문제별 해당 카드 번호 (Q와 같은 순서)
-const QC=[5, 7, 7, 6, 10, 15, 18, 21, 22, 20, 24, 4, 1, 13, 27, 3, 29, 30, 28, 17, 33, 34, 35, 37, 38, 29, 36, 41, 39, 43, 42, 46, 44, 34, 41, 50, 51, 51, 53, 55, 56, 57, 52, 58, 33, 0, 2, 8, 9, 11, 12, 14, 16, 19, 23, 25, 26, 31, 32, 40, 45, 47, 48, 49, 54, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89];
+const QC=[5, 7, 7, 6, 10, 15, 18, 21, 22, 20, 24, 4, 1, 13, 27, 3, 29, 30, 28, 17, 33, 34, 35, 37, 38, 29, 36, 41, 39, 43, 42, 46, 44, 34, 41, 50, 51, 51, 53, 55, 56, 57, 52, 58, 33, 0, 2, 8, 9, 11, 12, 14, 16, 19, 23, 25, 26, 31, 32, 40, 45, 47, 48, 49, 54, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 1, 5, 10, 12, 13, 15, 18, 21, 90, 92, 33, 98, 99, 99, 100, 36, 101, 102, 104, 105, 106, 106, 107, 107, 108, 109, 109, 110, 41, 45, 112, 35, 113, 114, 115, 43, 38, 38, 116, 37, 117, 46, 47, 39, 42, 121, 124, 127, 34, 129, 4, 7, 9, 14, 16, 17, 22, 28, 30, 93, 97, 97, 98, 99, 36, 100, 101, 102, 103, 105, 106, 107, 107, 44, 109, 110, 110, 41, 122, 111, 112, 35, 115, 43, 38, 38, 123, 117, 46, 118, 119, 120, 121, 42, 125, 126, 40, 128, 48, 130];
+// 모의고사 문제는 NQ번부터. 일반 문제 목록과 확인 문제에는 나오지 않는다
+const NQ=137,MOCK=[[137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186], [187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236]];
+// 30일 완성: c=카드, r=복습할 날짜 범위, m=모의고사, w=오답 정리
+const PLAN=[
+{"t": "모델링과 스키마", "c": [0, 1, 2, 3, 4]},
+{"t": "엔터티", "c": [5, 6, 7, 8, 31]},
+{"t": "속성", "c": [9, 10, 11, 12, 92]},
+{"t": "관계", "c": [13, 14, 32, 93, 94]},
+{"t": "식별자", "c": [15, 16, 17, 18, 19]},
+{"t": "정규화", "c": [90, 91, 20, 21, 22, 23]},
+{"t": "모델과 트랜잭션", "c": [30, 28, 29, 95]},
+{"t": "SELECT와 연산자", "c": [33, 97, 98, 99]},
+{"t": "NULL과 CASE", "c": [100, 36, 35, 105]},
+{"t": "함수", "c": [101, 102, 103, 104]},
+{"t": "집계와 정렬", "c": [106, 107, 108, 44]},
+{"t": "조인", "c": [109, 110, 41, 45]},
+{"t": "서브쿼리와 뷰", "c": [111, 112, 113, 114]},
+{"t": "집합 연산과 TOP N", "c": [43, 115, 39, 120]},
+{"t": "그룹 함수와 PIVOT", "c": [38, 116, 123]},
+{"t": "윈도우 함수 1", "c": [117, 37, 46, 47]},
+{"t": "윈도우 함수 2와 계층형 질의", "c": [118, 119, 42, 121, 122]},
+{"t": "정규 표현식과 SQL 종류", "c": [124, 125, 96, 34]},
+{"t": "DDL과 제약조건", "c": [128, 127, 48, 40]},
+{"t": "DML, 트랜잭션, 권한", "c": [126, 129, 49, 130]},
+{"t": "1과목 총복습", "r": [1, 7]},
+{"t": "SELECT, 함수, 집계 복습", "r": [8, 11]},
+{"t": "조인, 서브쿼리, 집합 복습", "r": [12, 14]},
+{"t": "그룹, 윈도우, 계층형 복습", "r": [15, 18]},
+{"t": "관리 구문과 오답 복습", "r": [19, 20]},
+{"t": "모의고사 1회", "m": 0},
+{"t": "1회 오답 정리", "w": 1},
+{"t": "모의고사 2회", "m": 1},
+{"t": "2회 오답 정리", "w": 1},
+{"t": "랜덤 모의고사", "m": 2}
+];
 const SUBJ={1:"1과목 모델링",2:"2과목 SQL",3:"튜닝 기초",4:"3과목 튜닝"};
 const EXAMS={
  sqld:{name:"SQLD",desc:"SQL 개발자",rule:"객관식 50문항, 90분. 60점 이상이면 합격, 과목별 40% 미만은 과락",areas:{1:["1과목 데이터 모델링","10문항, 20점"],2:["2과목 SQL 기본과 활용","40문항, 80점"],3:["튜닝 기초","시험 범위 밖, 실무 대비"]},def:[1,2]},
@@ -426,11 +690,15 @@ const inScope=s=>(S.areas||[]).some(a=>inA(s,a));
 // 새 카드 순서. SQLP는 3과목 비중이 커서 과목을 섞어 낸다
 function freshCards(){
   const f=CARDS.map((c,i)=>i).filter(i=>!S.cards[i]&&inScope(CARDS[i][0]));
-  if(S.exam!=="sqlp")return f;
+  if(S.exam!=="sqlp")return f.sort((a,b)=>CARDS[a][0]-CARDS[b][0]||a-b);
   const by={1:[],2:[],3:[]},out=[];f.forEach(i=>by[Math.min(CARDS[i][0],3)].push(i));
   while(out.length<f.length)for(const a of[3,1,3,2,3])if(by[a].length)out.push(by[a].shift());
   return out;
 }
+const planOn=()=>S.exam==="sqld"&&!!S.plan?.on;
+const cur=()=>{for(let n=1;n<=30;n++)if(!S.plan.done[n])return n;return 31};
+const doneToday=()=>Object.values(S.plan.done).includes(today);
+function finish(n){if(!S.plan.done[n]){S.plan.done[n]=today;save()}}
 // 하루 학습: 복습할 카드 최대 5장 + 새 카드로 10장. set=오늘 카드, read=읽은 카드, ck=확인 문제 결과
 function day(){
   const t=S.days[today]=S.days[today]||{};
@@ -438,14 +706,21 @@ function day(){
   return t;
 }
 function fill(t){
-  const has=i=>t.set.includes(i),room=PER_DAY-t.set.length;if(room<=0)return;
+  const has=i=>t.set.includes(i);let room=PER_DAY-t.set.length;
+  if(planOn()){
+    const n=cur(),p=PLAN[n-1];t.pd=n;if(!p?.c){save();return}
+    t.set.push(...p.c.filter(i=>!has(i)&&S.cards[i]?.pd!==n));
+  }else if(room<=0)return;
   const due=CARDS.map((c,i)=>i).filter(i=>inScope(CARDS[i][0])&&!has(i)&&S.cards[i]&&S.cards[i].due<=today).sort((a,b)=>S.cards[a].due<S.cards[b].due?-1:1);
+  if(planOn()){t.set.push(...due.slice(0,MAX_REVIEW));save();return}
   const fresh=freshCards().filter(i=>!has(i)),rev=due.slice(0,Math.min(room,Math.max(MAX_REVIEW,room-fresh.length)));
   t.set=[...t.set,...rev,...fresh.slice(0,room-rev.length)];save();
 }
 // 시험이나 영역을 바꾸면 오늘 읽은 카드 중 범위 안의 것만 남기고 다시 채운다
-function setScope(exam,areas){
-  S.exam=exam;S.areas=areas;const t=S.days[today];
+function setScope(exam,areas,plan){
+  S.exam=exam;S.areas=areas;
+  if(exam==="sqld"){S.plan=S.plan||{done:{},rv:{}};S.plan.on=plan}
+  const t=S.days[today];if(t)delete t.pd;
   if(t?.set){t.set=t.set.filter(i=>t.read.includes(i)&&inScope(CARDS[i][0]));t.read=t.set.slice();t.ck=Object.fromEntries(Object.entries(t.ck).filter(([i])=>t.set.includes(+i)));fill(t)}
   save();cardMode="due";filt="due";
 }
@@ -453,18 +728,21 @@ function grade(i,ok){
   const c=S.cards[i]||{box:-1};
   c.box=ok?Math.min(c.box+1,IV.length-1):0;
   c.due=addDays(ok?IV[c.box]:1);
-  c.n=(c.n||0)+1;c.seen=today;S.cards[i]=c;save();
+  c.n=(c.n||0)+1;c.seen=today;S.cards[i]=c;
+  const n=planOn()&&day().pd,p=n&&PLAN[n-1];
+  if(p?.c?.includes(i)){c.pd=n;if(p.c.every(x=>S.cards[x]?.pd===n))finish(n)}
+  save();
 }
-const qFor=i=>{const p=Q.map((q,k)=>k).filter(k=>QC[k]===i);return p[(S.cards[i]?.n||0)%p.length]};
+const qFor=i=>{const p=Q.map((q,k)=>k).filter(k=>k<NQ&&QC[k]===i);return p[(S.cards[i]?.n||0)%p.length]};
 const toCheck=()=>{const t=day();return t.read.filter(i=>!(i in t.ck))};
 const app=document.getElementById("app");
 let view="today",cardQueue=[],cardIdx=0,filt="due",cardMode="due";
 const areaName=a=>a===3&&S.exam==="sqld"?"튜닝":a+"과목";
 function stats(){
   const ready=!!S.exam&&view!=="setup";document.querySelector("nav").hidden=document.querySelector(".stats").hidden=!ready;
-  document.querySelector("h1").textContent=(S.exam?EXAMS[S.exam].name:"SQL")+" 데일리";
+  document.querySelector("h1").textContent=planOn()?"30일 완성 SQLD":(S.exam?EXAMS[S.exam].name:"SQL")+" 데일리";
   const sc=document.getElementById("scope");sc.hidden=!ready;if(!S.exam)return;
-  sc.textContent=EXAMS[S.exam].name+" "+S.areas.map(areaName).join(", ")+" · 시험과 영역 바꾸기";
+  sc.textContent=(planOn()?`${Object.keys(S.plan.done).length}/30일 완료`:EXAMS[S.exam].name+" "+S.areas.map(areaName).join(", "))+" · 시험과 방식 바꾸기";
   const t=day();document.getElementById("sDue").textContent=t.set.filter(i=>!t.read.includes(i)).length;
   document.getElementById("sLearn").textContent=CARDS.filter((c,i)=>inScope(c[0])&&S.cards[i]?.box>=2).length+"/"+CARDS.filter(c=>inScope(c[0])).length;
   document.getElementById("sWrong").textContent=S.wrong.length;
@@ -485,31 +763,107 @@ function answer(el,k){
   if(!ok&&!S.wrong.includes(i))S.wrong.push(i);
   if(ok&&el.dataset.ctx==="wrong")S.wrong=S.wrong.filter(x=>x!==i);
   if(el.dataset.ctx==="today"){day().ck[QC[i]]=ok;grade(QC[i],ok)}
+  if(el.dataset.ctx==="review"){const n=day().pd,r=S.plan.rv[n];r.ck[i]=ok;if(r.qs.every(x=>x in r.ck))finish(n)}
+  if(ok&&el.dataset.ctx==="wrong"&&!S.wrong.length&&planOn()&&PLAN[day().pd-1]?.w)finish(day().pd);
   save();stats();
-  if(el.dataset.ctx==="today")el.querySelector(".ans").insertAdjacentHTML("beforeend",`<div class="row"><button class="btn pri" data-next>다음으로</button></div>`);
+  if(el.dataset.ctx==="today"||el.dataset.ctx==="review")el.querySelector(".ans").insertAdjacentHTML("beforeend",`<div class="row"><button class="btn pri" data-next>다음으로</button></div>`);
 }
 let pick=null;
 function renderSetup(){
-  pick=pick||{exam:S.exam||"sqld",areas:(S.areas||EXAMS[S.exam||"sqld"].def).slice()};
+  pick=pick||{plan:S.plan?S.plan.on:true,exam:S.exam||"sqld",areas:(S.areas||EXAMS[S.exam||"sqld"].def).slice()};
   const E=EXAMS[pick.exam];
   app.innerHTML=`<div class="top setup"><h2>어떤 시험을 준비하나요?</h2>
   <div class="exams">${Object.entries(EXAMS).map(([k,x])=>`<button data-ex="${k}" aria-pressed="${k===pick.exam}"><b>${x.name}</b><span>${x.desc}</span></button>`).join("")}</div>
   <p class="muted">${E.rule}</p>
-  <h2>공부할 영역</h2>
-  ${Object.entries(E.areas).map(([a,[n,d]])=>`<label for="a${a}"><input type="checkbox" id="a${a}" data-a="${a}"${pick.areas.includes(+a)?" checked":""}><span>${n}<small class="muted">${d}</small></span></label>`).join("")}
+  ${pick.exam==="sqld"?`<h2>공부 방식</h2><div class="exams">${[[1,"30일 완성","정해진 순서대로"],[0,"자유롭게","영역을 골라서"]].map(([k,n,d])=>`<button data-pl="${k}" aria-pressed="${!!k===pick.plan}"><b>${n}</b><span>${d}</span></button>`).join("")}</div>`:""}
+  ${pick.exam==="sqld"&&pick.plan?`<ul class="topics"><li><span>1~7일</span><small class="muted">1과목 데이터 모델링</small></li><li><span>8~20일</span><small class="muted">2과목 SQL 기본과 활용</small></li><li><span>21~25일</span><small class="muted">총복습</small></li><li><span>26~30일</span><small class="muted">50문제 90분 모의고사 3회와 오답 정리</small></li></ul>`:`<h2>공부할 영역</h2>`+Object.entries(E.areas).map(([a,[n,d]])=>`<label for="a${a}"><input type="checkbox" id="a${a}" data-a="${a}"${pick.areas.includes(+a)?" checked":""}><span>${n}<small class="muted">${d}</small></span></label>`).join("")}
   <div class="row"><button class="btn pri" id="start"${pick.areas.length?"":" disabled"}>${S.exam?"이대로 바꾸기":"시작하기"}</button></div>
   <p class="muted">기록은 이 기기의 브라우저에만 저장돼요. 시험을 바꿔도 이미 외운 카드는 그대로예요.</p></div>`;
 }
+const planGrid=()=>{const c=cur();return `<h2>30일 진도</h2><div class="grid">${PLAN.map((p,i)=>`<span class="${S.plan.done[i+1]?"ok":i+1===c?"now":""}" title="${esc(p.t)}">${i+1}</span>`).join("")}</div><div class="row"><button class="btn" data-go="plan">전체 일정 보기</button></div>`};
+function renderPlan(){
+  const c=cur();
+  app.innerHTML=`<div class="top"><h2>30일 일정</h2><p class="muted" style="margin:0">하루를 빠뜨려도 괜찮아요. 멈춘 날부터 이어져요.</p></div><ul class="topics" style="margin-top:14px">${PLAN.map((p,i)=>`<li${i+1===c?' class="now"':""}><span>Day ${i+1}. ${esc(p.t)}</span><small class="muted">${S.plan.done[i+1]?"완료":i+1===c?"지금":p.c?p.c.length+"장":p.r?"문제 15개":p.m!==undefined?"50문제":""}</small></li>`).join("")}</ul>`;
+}
+// 복습일 문제: 틀린 적 있는 문제, 안 푼 문제, 맞힌 문제 순으로 15개
+function review(n){
+  if(!S.plan.rv[n]){
+    const [a,b]=PLAN[n-1].r,cs=PLAN.slice(a-1,b).flatMap(p=>p.c),rank=k=>S.wrong.includes(k)?0:!S.qlog[k]?1:S.qlog[k].ok?3:0;
+    const sh=l=>l.map(k=>[rank(k),Math.random(),k]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).map(x=>x[2]);
+    const own=sh(Q.map((q,k)=>k).filter(k=>k<NQ&&cs.includes(QC[k]))),rest=sh(Q.map((q,k)=>k).filter(k=>k<NQ&&Q[k][0]<3&&!own.includes(k)));
+    S.plan.rv[n]={qs:[...own,...rest].slice(0,15),ck:{}};save();
+  }
+  return S.plan.rv[n];
+}
+function renderReview(){
+  const n=planOn()?day().pd:0;if(!PLAN[n-1]?.r){go("today");return}
+  const r=review(n),left=r.qs.filter(k=>!(k in r.ck)),k=r.qs.length-left.length;
+  app.innerHTML=`<div class="top"><h2>Day ${n}. ${esc(PLAN[n-1].t)}</h2><p class="muted" style="margin:0">${k} / ${r.qs.length}</p></div>`+(left.length?qHTML(left[0],"review"):`<div class="done"><div class="num">${Object.values(r.ck).filter(Boolean).length} / ${r.qs.length}</div><p>오늘 복습을 마쳤어요.</p><div class="row"><button class="btn pri" data-go="today">오늘 화면으로</button></div></div>`);
+}
+const LIMIT=90*60;
+const MNAME=["모의고사 1회","모의고사 2회","랜덤 모의고사"];
+const left=()=>Math.max(0,LIMIT-Math.floor((Date.now()-S.mock.start)/1000));
+const clock=n=>pad(Math.floor(n/60))+":"+pad(n%60);
+let ask=false,tick=null;
+function startMock(id){
+  const rnd=(s,n)=>Q.map((q,k)=>k).filter(k=>k<NQ&&Q[k][0]===s).map(k=>[Math.random(),k]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1]);
+  S.mock={id,qs:id<2?MOCK[id]:[...rnd(1,10),...rnd(2,40)],start:Date.now(),ans:{},i:0};ask=false;save();
+}
+function submitMock(){
+  const m=S.mock,sc=[0,0],w=[];
+  m.qs.forEach((k,n)=>{const ok=m.ans[n]===Q[k][4];if(ok)sc[n<10?0:1]+=2;else{w.push(k);if(!S.wrong.includes(k))S.wrong.push(k)}S.qlog[k]={ok,d:today}});
+  (S.results=S.results||[]).push({id:m.id,d:today,s1:sc[0],s2:sc[1],min:Math.min(90,Math.max(1,Math.round((Date.now()-m.start)/6e4))),w});
+  if(planOn()&&PLAN[day().pd-1]?.m===m.id)finish(day().pd);
+  S.mock=null;save();mview="result";
+}
+let mview="list";
+function renderMock(){
+  clearInterval(tick);
+  if(S.mock){
+    if(!left()){submitMock();render();return}
+    const m=S.mock,n=m.i,k=m.qs[n],[s,q,code,opts]=Q[k],un=m.qs.length-Object.keys(m.ans).length;
+    app.innerHTML=`<div class="top exam"><b>${MNAME[m.id]}</b><span class="num" id="clock">${clock(left())}</span></div>
+    <div class="prog" style="margin-bottom:0"><div class="bar"><i style="width:${(50-un)*2}%"></i></div><span class="muted">${n+1} / 50</span></div>
+    <div class="q" style="border:0">${tag(s)}<p>${n+1}. ${esc(q)}</p>${code?`<pre>${esc(code)}</pre>`:""}${opts.map((o,j)=>`<button class="opt" data-mk="${j}" aria-pressed="${m.ans[n]===j}">${"①②③④"[j]} ${esc(o)}</button>`).join("")}</div>
+    <div class="row"><button class="btn" data-mi="${n-1}"${n?"":" disabled"}>이전</button>${n<49?`<button class="btn pri" data-mi="${n+1}">다음</button>`:""}</div>
+    <h2>문제 번호</h2><div class="grid">${m.qs.map((_,j)=>`<button data-mi="${j}" class="${j===n?"now":j in m.ans?"ok":""}" aria-label="${j+1}번${j in m.ans?" 답함":""}">${j+1}</button>`).join("")}</div>
+    ${ask?`<p>${un?`아직 안 푼 문제가 ${un}개 있어요. `:""}제출하면 답을 바꿀 수 없어요.</p>`:""}<div class="row">${ask?`<button class="btn" data-sub="no">계속 풀기</button>`:""}<button class="btn ${ask||!un?"pri":""}" data-sub="${ask?"yes":"ask"}">${ask?"제출하기":"답안 제출"}</button></div>`;
+    tick=setInterval(()=>{const c=document.getElementById("clock");if(!c||!S.mock){clearInterval(tick);return}const l=left();c.textContent=clock(l);if(!l)render()},1000);
+    return;
+  }
+  const rs=S.results||[],r=rs[rs.length-1];
+  if(mview==="result"&&r){
+    const tot=r.s1+r.s2,f1=r.s1<8,f2=r.s2<32,pass=tot>=60&&!f1&&!f2,cnt={};r.w.forEach(k=>{const n=CARDS[QC[k]][1].split("\n")[0];cnt[n]=(cnt[n]||0)+1});
+    app.innerHTML=`<div class="deck"><span class="muted">${MNAME[r.id]}, ${r.min}분 걸림</span><b>${tot}점, ${pass?"합격권":"아직 부족해요"}</b><span>${f1||f2?`${f1?"1과목":""}${f1&&f2?"과 ":""}${f2?"2과목":""}이 과락이에요. 과목별로 40% 이상 맞혀야 해요.`:pass?"과락 없이 60점을 넘겼어요.":"과락은 없지만 60점이 되지 않았어요."}</span></div>
+    <ul class="topics" style="margin-top:26px"><li><span>1과목 데이터 모델링</span><small>${r.s1} / 20점 (과락선 8점)</small></li><li><span>2과목 SQL 기본과 활용</span><small>${r.s2} / 80점 (과락선 32점)</small></li></ul>
+    ${r.w.length?`<h2>다시 볼 내용</h2><ul class="topics">${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([n,c])=>`<li><span>${esc(n)}</span><small class="muted">${c}개 틀림</small></li>`).join("")}</ul><p class="muted">틀린 문제 ${r.w.length}개를 오답 노트에 넣었어요. 해설은 거기에서 다시 풀면 볼 수 있어요.</p>`:""}
+    <div class="row"><button class="btn" data-ml>모의고사 목록</button>${r.w.length?`<button class="btn pri" data-go="wrong">오답 다시 풀기</button>`:""}</div>`;return;
+  }
+  app.innerHTML=`<div class="top"><h2>모의고사</h2><p class="muted" style="margin:0">50문제, 90분. 시작하면 시간이 바로 흐르고, 창을 닫아도 멈추지 않아요.</p></div><ul class="topics" style="margin-top:14px">${MNAME.map((n,id)=>{const b=rs.filter(x=>x.id===id).map(x=>x.s1+x.s2);return `<li class="mk"><span>${n}<small class="muted">${b.length?`최근 ${b[b.length-1]}점, 최고 ${Math.max(...b)}점`:id===2?"매일 공부한 문제에서 무작위로":"처음 보는 문제로만"}</small></span><button class="btn pri" data-ms="${id}">시작</button></li>`}).join("")}</ul>`;
+}
+function planDeck(){
+  const t=day(),n=t.pd;if(n>30)return `<div class="deck"><b>30일 완성!</b><span class="muted">시험 전까지 모의고사와 오답을 반복해 보세요.</span></div>`;
+  const p=PLAN[n-1],D=(h,q,v,b)=>`<button class="deck" data-go="${v}"><span class="muted">Day ${n}</span><b>${h}</b><span class="muted">${q}</span><span class="go">${b}</span></button>`;
+  if(S.plan.done[n]&&t.set.every(i=>i in t.ck)){const x=PLAN[n];return `<div class="deck"><b>Day ${n} 완료!</b><span class="muted">${x?`다음은 Day ${n+1}. ${esc(x.t)}`:"30일을 모두 마쳤어요."}</span></div>${x?`<div class="row"><button class="btn" data-ahead>다음 날 것 미리 하기</button></div>`:""}`}
+  if(p.r){const r=review(n),l=r.qs.filter(k=>!(k in r.ck)).length;return D(esc(p.t),`지금까지 배운 내용에서 ${l}문제`,"review","복습 시작")}
+  if(p.m!==undefined)return D(esc(p.t),S.mock?"풀던 시험이 있어요":"50문제, 90분","mock",S.mock?"이어서 풀기":"시험 보러 가기");
+  if(p.w)return S.wrong.length?D(esc(p.t),`오답 노트에 ${S.wrong.length}문제가 있어요`,"wrong","오답 풀기")+`<div class="row"><button class="btn" data-fin>오늘은 여기까지 하고 완료</button></div>`:`<div class="deck"><span class="muted">Day ${n}</span><b>오답이 없어요</b><span class="muted">정리할 문제가 없으니 바로 완료할 수 있어요.</span></div><div class="row"><button class="btn pri" data-fin>완료하기</button></div>`;
+  return null;
+}
 function renderToday(){
+  const pd=planOn()?planDeck():null;
+  if(pd){app.innerHTML=pd+planGrid();return}
   const t=day(),n=t.set.length,r=t.read.length,ck=Object.keys(t.ck).length,good=Object.values(t.ck).filter(Boolean).length;
   const deck=(h,p,v,b)=>`<button class="deck" data-go="${v}"><b>${h}</b><span class="muted">${p}</span><span class="go">${b}</span></button>`;
   const st=(ok,h,p)=>`<li class="${ok?"ok":""}"><div>${h}</div><small class="muted">${p}</small></li>`;
+  const tt=planOn()?`Day ${t.pd}. ${esc(PLAN[t.pd-1].t)}`:"";
   app.innerHTML=(!n?`<div class="deck"><b>오늘은 쉬는 날</b><span class="muted">복습할 카드가 없어요. 문제 탭에서 전체 문제를 풀 수 있어요.</span></div>`
-   :r<n?deck(`오늘 요약 ${n}장`,"먼저 읽고, 읽은 내용을 문제로 확인해요","cards",r?"이어서 읽기":"읽기 시작")
+   :r<n?deck(tt||`오늘 요약 ${n}장`,`${tt?`요약 ${n}장. `:""}먼저 읽고, 읽은 내용을 문제로 확인해요`,"cards",r?"이어서 읽기":"읽기 시작")
    :ck<n?deck(`확인 문제 ${n-ck}개`,"방금 읽은 카드에서 나와요","quiz",ck?"이어서 풀기":"문제 풀기")
    :`<div class="deck"><b>오늘 학습 끝!</b><span class="muted">확인 문제 ${n}개 중 ${good}개를 맞혔어요. 틀린 내용은 내일 다시 나와요.</span></div>`)
   +`<ol class="steps">${st(r>=n,"요약 읽기",`${r}/${n}장`)}${st(ck>=n,"확인 문제",`${ck}/${n}개`)}${st(!S.wrong.length,"오답 다시 풀기",S.wrong.length?S.wrong.length+"개 남음":"오답 없음")}</ol>`
-  +(n?`<h2>오늘 배울 내용</h2><ul class="topics">${t.set.map(i=>`<li><span>${esc(CARDS[i][1].split("\n")[0])}</span><small class="muted">${i in t.ck?(t.ck[i]?"맞힘":"틀림"):t.read.includes(i)?"읽음":""}</small></li>`).join("")}</ul>`:"");
+  +(S.exam==="sqld"&&!S.plan?`<div class="row"><button class="btn pri" data-go="setup">30일 완성 일정으로 바꾸기</button></div>`:"")
+  +(n?`<h2>오늘 배울 내용</h2><ul class="topics">${t.set.map(i=>`<li><span>${esc(CARDS[i][1].split("\n")[0])}</span><small class="muted">${i in t.ck?(t.ck[i]?"맞힘":"틀림"):t.read.includes(i)?"읽음":""}</small></li>`).join("")}</ul>`:"")+(planOn()?planGrid():"");
 }
 function openCards(m){
   cardMode=m;
@@ -526,7 +880,7 @@ function renderCards(){
   <div class="row"><button class="btn" data-mv="-1"${cardIdx?"":" disabled"}>이전</button><button class="btn pri" data-mv="1">${cardIdx+1<n?"다음 카드":"다 읽었어요"}</button></div>`;
 }
 function renderQuiz(){
-  const head=p=>`<div class="top"><h2>문제 풀기</h2><div class="filters">${[["due","오늘 확인"],[0,"전체"],...S.areas.map(a=>[a,areaName(a)])].map(([k,l])=>`<button data-f="${k}" aria-pressed="${filt===k}">${l}</button>`).join("")}</div><p class="muted" style="margin:10px 0 0">${p}</p></div>`;
+  const head=p=>`<div class="top"><h2>문제 풀기</h2><div class="filters">${[["due","오늘 확인"],[0,"전체"],...S.areas.map(a=>[a,areaName(a)])].map(([k,l])=>`<button data-f="${k}" aria-pressed="${filt===k}">${l}</button>`).join("")}${S.exam==="sqld"?`<button data-go="mock">모의고사</button>`:""}</div><p class="muted" style="margin:10px 0 0">${p}</p></div>`;
   if(filt==="due"){
     const t=day(),left=toCheck(),ck=Object.keys(t.ck).length,un=t.set.length-t.read.length;
     app.innerHTML=head(`읽은 카드 ${t.read.length}장 중 ${ck}개 확인`)+(left.length?qHTML(qFor(left[0]),"today")
@@ -534,7 +888,7 @@ function renderQuiz(){
      :`<div class="done"><div class="num">${Object.values(t.ck).filter(Boolean).length} / ${ck}</div><p>오늘 확인 문제를 모두 풀었어요.</p>${S.wrong.length?`<div class="row"><button class="btn pri" data-go="wrong">오답 다시 풀기</button></div>`:""}</div>`);
     return;
   }
-  const list=Q.map((q,i)=>i).filter(i=>filt?inA(Q[i][0],filt):inScope(Q[i][0]));
+  const list=Q.map((q,i)=>i).filter(i=>i<NQ&&(filt?inA(Q[i][0],filt):inScope(Q[i][0])));
   app.innerHTML=head(`${list.length}문제 중 ${list.filter(i=>S.qlog[i]?.ok).length}개 정답 기록`)+list.map(i=>qHTML(i,"quiz")).join("");
 }
 function renderWrong(){
@@ -542,18 +896,26 @@ function renderWrong(){
   (S.wrong.length?S.wrong.map(i=>qHTML(i,"wrong")).join(""):`<div class="done"><div class="num">0</div><p>오답이 없어요.</p></div>`);
 }
 function render(){
-  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===view));
-  ({setup:renderSetup,today:renderToday,cards:renderCards,quiz:renderQuiz,wrong:renderWrong})[view]();stats();
+  document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===({plan:"today",review:"today",mock:"quiz"}[view]||view)));
+  ({plan:renderPlan,review:renderReview,mock:renderMock,setup:renderSetup,today:renderToday,cards:renderCards,quiz:renderQuiz,wrong:renderWrong})[view]();stats();
 }
-function go(v){if(!S.exam)v="setup";if(v==="setup")pick=null;view=v;if(v==="cards")openCards(cardMode);if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);render();scrollTo(0,0)}
+function go(v){if(!S.exam)v="setup";if((v==="plan"||v==="review")&&!planOn())v="today";if(v==="mock"&&S.exam!=="sqld")v="today";if(v==="mock"&&!S.mock)mview="list";if(v==="setup")pick=null;view=v;if(v==="cards")openCards(cardMode);if(location.hash!=="#"+v)history.replaceState(null,"","#"+v);render();scrollTo(0,0)}
 document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b)go(b.dataset.v)});
 app.addEventListener("click",e=>{
   const t=e.target;
+  const mk=t.closest("[data-mk]");if(mk){S.mock.ans[S.mock.i]=+mk.dataset.mk;save();render();return}
+  const mi=t.closest("[data-mi]");if(mi){S.mock.i=+mi.dataset.mi;ask=false;save();render();scrollTo(0,0);return}
+  const sb=t.closest("[data-sub]");if(sb){if(sb.dataset.sub==="yes"){submitMock();render();scrollTo(0,0)}else{ask=sb.dataset.sub==="ask";render()}return}
+  const ms=t.closest("[data-ms]");if(ms){startMock(+ms.dataset.ms);render();scrollTo(0,0);return}
+  if(t.closest("[data-ml]")){mview="list";render();return}
+  if(t.closest("[data-fin]")){finish(day().pd);render();return}
+  if(t.closest("[data-ahead]")){fill(day());render();scrollTo(0,0);return}
   const o=t.closest(".opt");if(o){answer(o.closest(".q"),+o.dataset.k);return}
   if(t.closest("[data-next]")){render();scrollTo(0,0);return}
   const gbtn=t.closest("[data-go]");if(gbtn){go(gbtn.dataset.go);return}
-  const ex=t.closest("[data-ex]");if(ex){pick={exam:ex.dataset.ex,areas:EXAMS[ex.dataset.ex].def.slice()};render();return}
-  if(t.id==="start"){setScope(pick.exam,pick.areas);go("today");return}
+  const ex=t.closest("[data-ex]");if(ex){pick={plan:pick.plan,exam:ex.dataset.ex,areas:EXAMS[ex.dataset.ex].def.slice()};render();return}
+  const pl=t.closest("[data-pl]");if(pl){pick.plan=pl.dataset.pl==="1";render();return}
+  if(t.id==="start"){const p=pick.exam==="sqld"&&pick.plan;setScope(pick.exam,p?[1,2]:pick.areas,p);go("today");return}
   const mv=t.closest("[data-mv]");if(mv){
     const d=+mv.dataset.mv,c=cardQueue[cardIdx];
     if(d===1&&cardMode==="due"&&!day().read.includes(c)){day().read.push(c);save()}
@@ -564,9 +926,9 @@ app.addEventListener("click",e=>{
 });
 app.addEventListener("change",e=>{const a=+e.target.dataset.a;if(!a)return;pick.areas=e.target.checked?[...pick.areas,a].sort():pick.areas.filter(x=>x!==a);document.getElementById("start").disabled=!pick.areas.length});
 document.getElementById("scope").addEventListener("click",()=>go("setup"));
-const hv=()=>{const h=location.hash.slice(1);if(["today","cards","quiz","wrong","setup"].includes(h)&&h!==view)go(h)};
+const hv=()=>{const h=location.hash.slice(1);if(["today","cards","quiz","wrong","setup","plan","review","mock"].includes(h)&&h!==view)go(h)};
 addEventListener("hashchange",hv);
-const h0=location.hash.slice(1);go(["today","cards","quiz","wrong","setup"].includes(h0)?h0:"today");
+const h0=location.hash.slice(1);go(["today","cards","quiz","wrong","setup","plan","review","mock"].includes(h0)?h0:"today");
 }
 </script>
 </body>
